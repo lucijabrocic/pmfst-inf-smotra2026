@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linux Terminal – Operacija: Spasi Server</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Courier New', monospace;
+    background: radial-gradient(circle at 70% 0%, rgba(34, 210, 99, 0.1), transparent 50%), #070b14;
+    background-attachment: fixed;
+    color: #22c55e;
+  }
+
+  .glavni-sadrzaj {
+    flex: 1;
+    width: 100%;
+    max-width: 900px;
+    margin: 20px auto;
+    padding: 0 14px;
+    box-sizing: border-box;
+  }
+
+  .nav-vrh {
+    margin-bottom: 14px;
+    font-family: system-ui, sans-serif;
+  }
+  .natrag-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    background: #1e293b;
+    color: #38bdf8;
+    border: 1px solid #334155;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .natrag-btn:hover {
+    background: #334155;
+    color: #ffffff;
+  }
+
+  h1 { color: #38bdf8; font-family: system-ui, sans-serif; margin-bottom: 6px; }
+  .misija { background: #1e293b; color: #f8fafc; font-family: system-ui, sans-serif; padding: 14px 16px; border-left: 4px solid #22c55e; border-radius: 6px; margin-bottom: 14px; line-height: 1.5; }
+  .gumbi-pomoc { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .gumbi-pomoc button { background: #1e293b; color: #94a3b8; border: 1px solid #334155; padding: 6px 10px; border-radius: 4px; font-family: monospace; cursor: pointer; font-size: 13px; }
+  .gumbi-pomoc button:hover { color: #fff; border-color: #38bdf8; }
+  .terminal { background: #020617; border: 1px solid #334155; border-radius: 8px; padding: 16px; height: 380px; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+  .linija { margin: 4px 0; white-space: pre-wrap; line-height: 1.4; }
+  .unos-red { display: flex; align-items: center; margin-top: 8px; }
+  .prompt { color: #38bdf8; font-weight: bold; margin-right: 8px; }
+  input { background: transparent; border: none; color: #4ade80; font-family: 'Courier New', monospace; font-size: 16px; flex: 1; outline: none; }
+  .znacka { display: none; background: #064e3b; border: 2px solid #10b981; color: #ecfdf5; font-family: system-ui, sans-serif; padding: 16px; border-radius: 8px; margin-top: 14px; }
+
+  /* KONAČNI FOOTER */
+  .full-footer {
+    width: 100%;
+    background: linear-gradient(135deg, #172554 0%, #0f172a 100%);
+    border-top: 2px solid #0284c7;
+    margin-top: 40px;
+    padding: 20px 16px;
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+  }
+  .footer-unutarnji {
+    max-width: 1060px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .footer-podaci {
+    color: #e2e8f0;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .footer-podaci strong {
+    color: #ffffff;
+  }
+  .footer-loga {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .logo-kvadrat {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    overflow: hidden;
+    padding: 0;
+    box-sizing: border-box;
+    display: block;
+  }
+  .logo-kvadrat.bijela-podloga {
+    background: #ffffff;
+  }
+  .logo-kvadrat.tamna-podloga {
+    background: #0f172a;
+    border: 1px solid #38bdf8;
+  }
+  .logo-kvadrat img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<main class="glavni-sadrzaj">
+  <div class="nav-vrh">
+    <a class="natrag-btn" href="../index.html">← Povratak na početnu</a>
+  </div>
+
+  <h1>💻 Operacija: Spasi Server (Linux Terminal)</h1>
+  <div class="misija">
+    <strong>Misija:</strong> Nepoznati proces opterećuje fakultetski server! Istraži mape na sustavu, pronađi skriveni PIN kod za zaustavljanje napada, pronađi PID sumnjivog procesa i zaustavi ga naredbom <code>kill</code>.
+    <br><small style="color:#94a3b8;">Savjet: Upiši <strong>help</strong> za popis naredbi ili klikni na brze naredbe ispod.</small>
+  </div>
+
+  <div class="gumbi-pomoc">
+    <button onclick="izvrsiKlik('help')">help</button>
+    <button onclick="izvrsiKlik('ls')">ls</button>
+    <button onclick="izvrsiKlik('ls -a')">ls -a</button>
+    <button onclick="izvrsiKlik('cd dokumenti')">cd dokumenti</button>
+    <button onclick="izvrsiKlik('cd ..')">cd ..</button>
+    <button onclick="izvrsiKlik('ps')">ps</button>
+  </div>
+
+  <div class="terminal" id="terminal" onclick="document.getElementById('cmdInput').focus()">
+    <div id="ispis"></div>
+    <div class="unos-red">
+      <span class="prompt" id="promptText">student@faks:~$</span>
+      <input type="text" id="cmdInput" autocomplete="off" autofocus placeholder="upiši naredbu (npr. ls)..." />
+    </div>
+  </div>
+
+  <div class="znacka" id="znackaBox">
+    <strong>🛡️ SERVER SPAŠEN! Osvojena značka Linux administratora!</strong>
+    <p style="margin:6px 0 0;">Uspješno si se snašao u Linux datotečnom sustavu, pročitao logove i zaustavio zlonamjerni proces iz terminala.</p>
+  </div>
+</main>
+
+<footer class="full-footer">
+  <div class="footer-unutarnji">
+    <div class="footer-podaci">
+      <div><strong>Prirodoslovno-matematički fakultet Split</strong></div>
+      <div>Odjel za informatiku</div>
+      <div style="color: #93c5fd;">Ruđera Boškovića 33, 21000 Split</div>
+    </div>
+
+    <div class="footer-loga">
+      <div class="logo-kvadrat bijela-podloga">
+        <img src="../img/pmf_logo.jpg" alt="Logo fakulteta">
+      </div>
+      <div class="logo-kvadrat tamna-podloga">
+        <img src="../img/O_I_logo.png" alt="Logo odjela">
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const fs = {
+  "/home/student": {
+    type: "dir",
+    children: {
+      "readme.txt": { type: "file", content: "DOBRODOŠLI NA SERVER ODJELA ZA INFORMATIKU.\nSumnjive aktivnosti zabilježene su u mapi 'dokumenti' i 'logovi'.\nProvjeri i skrivene datoteke (ls -a)!" },
+      "dokumenti": {
+        type: "dir",
+        children: {
+          "raspored.txt": { type: "file", content: "09:00 Baze podataka\n11:00 Operacijski sustavi\n13:00 Arhitektura računala" },
+          ".tajni_pin": { type: "file", content: "PIN ZA GAŠENJE KRITIČNIH PROCESA: 4815" }
+        }
+      },
+      "logovi": {
+        type: "dir",
+        children: {
+          "sustav.log": { type: "file", content: "[OK] Kernel učitan\n[OK] Baza aktivna\n[UPOZORENJE] Pokrenuta nepoznata skripta 'rudar.sh'!\n[INFO] Za gašenje procesa upiši: kill <PID> <PIN>" }
+        }
+      }
+    }
+  }
+};
+
+let trenutniPut = ["home", "student"];
+let procesAktivan = true;
+
+const ispisEl = document.getElementById("ispis");
+const inputEl = document.getElementById("cmdInput");
+const promptEl = document.getElementById("promptText");
+
+function dohvatiDir(put) {
+  let node = fs["/home/student"];
+  for (let i = 2; i < put.length; i++) {
+    node = node.children[put[i]];
+  }
+  return node;
+}
+
+function dodajLiniju(tekst, boja = "#22c55e") {
+  const div = document.createElement("div");
+  div.className = "linija";
+  div.style.color = boja;
+  div.textContent = tekst;
+  ispisEl.appendChild(div);
+  const term = document.getElementById("terminal");
+  term.scrollTop = term.scrollHeight;
+}
+
+function azurirajPrompt() {
+  const kratki = trenutniPut.length === 2 ? "~" : "~/" + trenutniPut.slice(2).join("/");
+  promptEl.textContent = `student@faks:${kratki}$`;
+}
+
+function obradiNaredbu(raw) {
+  const cmd = raw.trim();
+  dodajLiniju(`${promptEl.textContent} ${cmd}`, "#38bdf8");
+  if (!cmd) return;
+
+  const dijelovi = cmd.split(/\s+/);
+  const glavno = dijelovi[0];
+  const arg = dijelovi[1];
+  const dir = dohvatiDir(trenutniPut);
+
+  if (glavno === "help") {
+    dodajLiniju("Dostupne naredbe:\n  ls         - prikaži datoteke u trenutnoj mapi\n  ls -a      - prikaži i skrivene datoteke (počinju s točkom)\n  cd <mapa>  - uđi u mapu (ili 'cd ..' za povratak nazad)\n  cat <ime>  - ispiši sadržaj datoteke\n  ps         - prikaži aktivne procese i njihov PID\n  kill <PID> <PIN> - zaustavi proces uz sigurnosni PIN\n  clear      - očisti ekran", "#e2e8f0");
+  } else if (glavno === "ls") {
+    const prikaziSkrivene = arg === "-a";
+    const imena = Object.keys(dir.children).filter(k => prikaziSkrivene || !k.startsWith("."));
+    dodajLiniju(imena.length ? imena.join("   ") : "(prazno)");
+  } else if (glavno === "cd") {
+    if (!arg || arg === "~") {
+      trenutniPut = ["home", "student"];
+    } else if (arg === "..") {
+      if (trenutniPut.length > 2) trenutniPut.pop();
+    } else if (dir.children[arg] && dir.children[arg].type === "dir") {
+      trenutniPut.push(arg);
+    } else {
+      dodajLiniju(`cd: ${arg}: Nema takve mape`, "#f87171");
+    }
+    azurirajPrompt();
+  } else if (glavno === "cat") {
+    if (!arg) {
+      dodajLiniju("Upotreba: cat <ime_datoteke>", "#fbbf24");
+    } else if (dir.children[arg] && dir.children[arg].type === "file") {
+      dodajLiniju(dir.children[arg].content, "#f8fafc");
+    } else {
+      dodajLiniju(`cat: ${arg}: Datoteka ne postoji u ovoj mapi`, "#f87171");
+    }
+  } else if (glavno === "ps") {
+    let izlaz = "  PID  PROCES\n  101  bash\n  204  postgres_db\n";
+    if (procesAktivan) izlaz += "  999  rudar.sh  [CPU 99% - SUMNJIVO!]";
+    dodajLiniju(izlaz, procesAktivan ? "#fbbf24" : "#22c55e");
+  } else if (glavno === "kill") {
+    const pin = dijelovi[2];
+    if (arg === "999" && pin === "4815") {
+      procesAktivan = false;
+      dodajLiniju("[USPJEH] Proces 999 (rudar.sh) je zaustavljen! Opterećenje CPU-a palo na 2%.", "#4ade80");
+      document.getElementById("znackaBox").style.display = "block";
+    } else if (arg === "999") {
+      dodajLiniju("[GREŠKA] Nedostaje ili je netočan sigurnosni PIN! (Hint: potraži skrivenu datoteku u mapi dokumenti)", "#f87171");
+    } else {
+      dodajLiniju("Upotreba: kill <PID> <PIN> (provjeri PID naredbom 'ps')", "#fbbf24");
+    }
+  } else if (glavno === "clear") {
+    ispisEl.innerHTML = "";
+  } else {
+    dodajLiniju(`${glavno}: naredba nije pronađena (upiši 'help')`, "#f87171");
+  }
+}
+
+function izvrsiKlik(naredba) {
+  obradiNaredbu(naredba);
+  inputEl.focus();
+}
+
+inputEl.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    obradiNaredbu(inputEl.value);
+    inputEl.value = "";
+  }
+});
+
+dodajLiniju("Sustav spreman. Upiši 'ls' da vidiš što se nalazi u tvojoj mapi.", "#94a3b8");
+</script>
+</body>
+</html>

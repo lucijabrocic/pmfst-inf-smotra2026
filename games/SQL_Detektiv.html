@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Detektiv – Odjel za informatiku</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.16), transparent 55%),
+      #0f172a;
+    background-attachment: fixed;
+    color: #f8fafc;
+    font-size: 16px;
+  }
+
+  .glavni-sadrzaj {
+    flex: 1;
+    width: 100%;
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 20px 14px 36px;
+    box-sizing: border-box;
+  }
+
+  .nav-vrh {
+    margin-bottom: 14px;
+  }
+  .natrag-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    background: #1e293b;
+    color: #38bdf8;
+    border: 1px solid #334155;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .natrag-btn:hover {
+    background: #334155;
+    color: #ffffff;
+  }
+
+  h1 {
+    color: #38bdf8;
+    margin: 0 0 8px;
+    font-size: 26px;
+    line-height: 1.25;
+  }
+  .prica {
+    background: #1e293b;
+    border: 1px solid #334155;
+    padding: 14px 16px;
+    border-radius: 10px;
+    margin: 14px 0;
+    color: #cbd5e1;
+    line-height: 1.55;
+    font-size: 15px;
+  }
+  .napredak {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 10px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #94a3b8;
+  }
+  .zadatak {
+    background: #1e293b;
+    border-left: 5px solid #f59e0b;
+    padding: 14px 16px;
+    border-radius: 8px;
+    margin: 12px 0 16px;
+    line-height: 1.55;
+    font-size: 15.5px;
+    color: #f8fafc;
+  }
+  .kontrole {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    background: #1e293b;
+    padding: 14px;
+    border-radius: 10px;
+    border: 1px solid #334155;
+  }
+  .uvjeti-lista {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    flex: 1 1 100%;
+  }
+  .where-oznaka {
+    color: #38bdf8;
+    font-family: monospace;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+  }
+  select, button {
+    min-height: 44px;
+    padding: 10px 13px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  select {
+    flex: 1 1 180px;
+    max-width: 100%;
+  }
+  select.op-select {
+    flex: 0 0 auto;
+    font-weight: bold;
+    color: #fbbf24;
+  }
+  button.add {
+    background: #0284c7;
+    border-color: #0284c7;
+    font-weight: bold;
+  }
+  button.add:hover { background: #0369a1; }
+  button.remove {
+    background: #7f1d1d;
+    border-color: #991b1b;
+    min-width: 44px;
+    padding: 8px 12px;
+    font-size: 15px;
+    flex: 0 0 auto;
+  }
+  button.reset {
+    background: #334155;
+    border-color: #475569;
+  }
+  button.next {
+    background: #10b981;
+    border-color: #10b981;
+    color: #064e3b;
+    font-weight: bold;
+    margin-left: auto;
+  }
+  button.next:disabled {
+    background: #1e293b;
+    border-color: #334155;
+    color: #64748b;
+    cursor: not-allowed;
+  }
+
+  .sql-box {
+    background: #020617;
+    color: #4ade80;
+    font-family: 'Courier New', monospace;
+    font-size: 15px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    margin: 14px 0 10px;
+    border: 1px solid #334155;
+    line-height: 1.45;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .status {
+    font-size: 16px;
+    font-weight: bold;
+    margin: 10px 0 16px;
+    min-height: 28px;
+    line-height: 1.45;
+  }
+
+  .znacka-kartica {
+    display: none;
+    background: #1e293b;
+    border: 2px solid #10b981;
+    border-radius: 12px;
+    padding: 18px;
+    margin: 16px 0;
+  }
+  .znacka-kartica.vidljivo { display: block; }
+  .znacka-naslov {
+    color: #4ade80;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+
+  .tablica-naslov {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #94a3b8;
+    font-weight: 700;
+    margin: 8px 0 6px;
+  }
+  .tablica-omotas {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 10px;
+    border: 1px solid #334155;
+    background: #1e293b;
+  }
+  table {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: collapse;
+    font-size: 14.5px;
+  }
+  th, td {
+    padding: 11px 12px;
+    text-align: left;
+    border-bottom: 1px solid #334155;
+    white-space: nowrap;
+  }
+  th {
+    background: #334155;
+    color: #38bdf8;
+    font-size: 13.5px;
+  }
+  tr.match { background: #1e3a5f; }
+
+  /* KONAČNI FOOTER PREKO CIJELE ŠIRINE STRANICE */
+  .full-footer {
+    width: 100%;
+    background: linear-gradient(135deg, #172554 0%, #0f172a 100%);
+    border-top: 2px solid #0284c7;
+    margin-top: 40px;
+    padding: 20px 16px;
+    box-sizing: border-box;
+  }
+  .footer-unutarnji {
+    max-width: 1060px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .footer-podaci {
+    color: #e2e8f0;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .footer-podaci strong {
+    color: #ffffff;
+  }
+  .footer-loga {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .logo-kvadrat {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    overflow: hidden;
+    padding: 0;
+    box-sizing: border-box;
+    display: block;
+  }
+  .logo-kvadrat.bijela-podloga {
+    background: #ffffff;
+  }
+  .logo-kvadrat.tamna-podloga {
+    background: #0f172a;
+    border: 1px solid #38bdf8;
+  }
+  .logo-kvadrat img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  @media (max-width: 640px) {
+    .glavni-sadrzaj { padding: 14px 12px 24px; }
+    h1 { font-size: 22px; }
+    .prica, .zadatak { padding: 12px 14px; font-size: 14.5px; }
+    .kontrole { padding: 12px; gap: 8px; }
+    .kontrole > button { flex: 1 1 auto; }
+    button.next { margin-left: 0; width: 100%; }
+    .sql-box { font-size: 14px; padding: 12px; }
+    .status { font-size: 15px; }
+    th, td { padding: 10px; font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<main class="glavni-sadrzaj">
+  <div class="nav-vrh">
+    <a class="natrag-btn" href="../index.html">← Povratak na početnu</a>
+  </div>
+
+  <h1>🔍 SQL Detektiv: Misterij na Odjelu</h1>
+
+  <div class="prica">
+    <strong>Priča iza slučajeva:</strong> Uoči velike smotre sveučilišta na Odjelu za informatiku dogodilo se pet sitnih incidenata – od nestalog Arduina do zaključanog testnog servera. Svaki put u bazi podataka ostaju tragovi o osobi koja je bila uključena. Tvoj zadatak je složiti SQL upit (<code>WHERE</code>), suziti sumnjivce na točno jednu osobu, riješiti svih <strong>5 slučajeva</strong> i osvojiti <strong>Značku SQL detektiva</strong>!
+  </div>
+
+  <div class="napredak">
+    <span id="brojacSlucaja">Slučaj 1 od 5</span>
+    <span id="rijesenoBrojac">Riješeno: 0 / 5</span>
+  </div>
+
+  <div class="zadatak" id="opisZadatka"></div>
+
+  <div class="kontrole">
+    <div class="uvjeti-lista" id="uvjetiLista"></div>
+
+    <button class="add" onclick="dodajUvjet()">+ Dodaj uvjet</button>
+    <button class="reset" onclick="ocistiUvjete()">Očisti filtere</button>
+    <button class="next" id="gumbDalje" onclick="sljedeciZadatak()" disabled>Sljedeći slučaj ➔</button>
+  </div>
+
+  <div class="sql-box" id="sqlPrikaz">SELECT * FROM Sumnjivci;</div>
+  <div class="status" id="statusPoruka"></div>
+
+  <div class="znacka-kartica" id="znackaKartica">
+    <div class="znacka-naslov">🏅 ZNAČKA SQL DETEKTIVA DODIJELJENA!</div>
+    <p style="margin: 8px 0; color: #e2e8f0; line-height: 1.5;">
+      Svaka čast! Uspješno si riješio svih <strong>5 slučajeva</strong> na Odjelu za informatiku koristeći logičke uvjete i <code>SELECT ... WHERE</code> upite – bez da si morao ručno tipkati sintaksu.
+    </p>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;">
+      <button class="add" onclick="pokreniPonovno()">Igraj ponovno</button>
+      <a class="natrag-btn" href="index.html">← Odaberi drugu igru</a>
+    </div>
+  </div>
+
+  <div class="tablica-naslov">Tablica sumnjivaca (povuci lijevo-desno na mobitelu)</div>
+  <div class="tablica-omotas">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th><th>Ime</th><th>Labos</th><th>Pije_Kavu</th><th>Otisao_Poslije (h)</th><th>Majica</th><th>Jezik</th>
+        </tr>
+      </thead>
+      <tbody id="tablicaTijelo"></tbody>
+    </table>
+  </div>
+</main>
+
+<footer class="full-footer">
+  <div class="footer-unutarnji">
+    <div class="footer-podaci">
+      <div><strong>Prirodoslovno-matematički fakultet Split</strong></div>
+      <div>Odjel za informatiku</div>
+      <div style="color: #93c5fd;">Ruđera Boškovića 33, 21000 Split</div>
+    </div>
+
+    <div class="footer-loga">
+      <div class="logo-kvadrat bijela-podloga">
+        <img src="../img/pmf_logo.jpg" alt="Logo fakulteta">
+      </div>
+      <div class="logo-kvadrat tamna-podloga">
+        <img src="../img/O_I_logo.png" alt="Logo odjela">
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const podaci = [
+  { id: 1, ime: "Ana", labos: "Baze", kava: "Da", otisao: 17, majica: "Plava", jezik: "SQL" },
+  { id: 2, ime: "Luka", labos: "AR", kava: "Da", otisao: 20, majica: "Crna", jezik: "C++" },
+  { id: 3, ime: "Mia", labos: "AR", kava: "Ne", otisao: 19, majica: "Plava", jezik: "Python" },
+  { id: 4, ime: "Ivan", labos: "Baze", kava: "Ne", otisao: 21, majica: "Crna", jezik: "SQL" },
+  { id: 5, ime: "Sara", labos: "Baze", kava: "Da", otisao: 19, majica: "Plava", jezik: "Python" },
+  { id: 6, ime: "Filip", labos: "AR", kava: "Da", otisao: 16, majica: "Crna", jezik: "C++" },
+  { id: 7, ime: "Elena", labos: "Baze", kava: "Ne", otisao: 17, majica: "Crna", jezik: "Python" },
+  { id: 8, ime: "Marko", labos: "AR", kava: "Ne", otisao: 20, majica: "Plava", jezik: "C++" },
+  { id: 9, ime: "Petra", labos: "Baze", kava: "Da", otisao: 21, majica: "Crna", jezik: "SQL" },
+  { id: 10, ime: "Tin", labos: "AR", kava: "Ne", otisao: 16, majica: "Plava", jezik: "C++" }
+];
+
+const opcijeUvjeta = [
+  "Pije_Kavu = 'Da'",
+  "Pije_Kavu = 'Ne'",
+  "Labos = 'AR'",
+  "Labos = 'Baze'",
+  "Otisao_Poslije > 18",
+  "Otisao_Poslije <= 18",
+  "Majica = 'Crna'",
+  "Majica = 'Plava'",
+  "Jezik = 'C++'",
+  "Jezik = 'SQL'",
+  "Jezik = 'Python'"
+];
+
+const zadaci = [
+  {
+    tekst: "SLUČAJ 1 – Nestali Arduino: Netko je iz praktikuma AR uzeo zadnji Arduino Uno! Svjedoci kažu da je ta osoba bila u labosu AR, otišla je poslije 18 sati i nosi crnu majicu. Pronađi krivca!",
+    rjesenjeId: 2,
+    zahtijevaOr: false
+  },
+  {
+    tekst: "SLUČAJ 2 – Prolivena kava po serveru: Netko iz labosa za Baze pije kavu, otišao je poslije 18 sati i najdraži jezik mu je Python. Tko je to?",
+    rjesenjeId: 5,
+    zahtijevaOr: false
+  },
+  {
+    tekst: "SLUČAJ 3 – Otključana vrata labosa: Krivac ne pije kavu, nosi crnu majicu i otišao je najkasnije u 18 sati (<= 18). Tko je zaboravio zaključati?",
+    rjesenjeId: 7,
+    zahtijevaOr: false
+  },
+  {
+    tekst: "SLUČAJ 4 – Zagonetni commit u repozitoriju: Krivac je iz labosa za Baze, ne pije kavu, a na popisu je i netko s crnom majicom (koristi OR!). Tko je gurnuo izmjenu?",
+    rjesenjeId: 4,
+    zahtijevaOr: true
+  },
+  {
+    tekst: "SLUČAJ 5 – Pokrenuta beskonačna petlja: Krivac je iz labosa AR, otišao je najkasnije u 18 sati (<= 18) i nosi plavu majicu, a u upitu uključi i OR da suziš izbor na točno jednu osobu!",
+    rjesenjeId: 10,
+    zahtijevaOr: true
+  }
+];
+
+let trenutni = 0;
+let rijeseni = new Set();
+let uvjeti = [
+  { op: "AND", uvjet: "" },
+  { op: "AND", uvjet: "" }
+];
+
+function provjeriUvjet(osoba, uvjet) {
+  if (!uvjet) return null;
+  if (uvjet === "Pije_Kavu = 'Da'") return osoba.kava === "Da";
+  if (uvjet === "Pije_Kavu = 'Ne'") return osoba.kava === "Ne";
+  if (uvjet === "Labos = 'AR'") return osoba.labos === "AR";
+  if (uvjet === "Labos = 'Baze'") return osoba.labos === "Baze";
+  if (uvjet === "Otisao_Poslije > 18") return osoba.otisao > 18;
+  if (uvjet === "Otisao_Poslije <= 18") return osoba.otisao <= 18;
+  if (uvjet === "Majica = 'Crna'") return osoba.majica === "Crna";
+  if (uvjet === "Majica = 'Plava'") return osoba.majica === "Plava";
+  if (uvjet === "Jezik = 'C++'") return osoba.jezik === "C++";
+  if (uvjet === "Jezik = 'SQL'") return osoba.jezik === "SQL";
+  if (uvjet === "Jezik = 'Python'") return osoba.jezik === "Python";
+  return null;
+}
+
+function renderKontrole() {
+  const lista = document.getElementById("uvjetiLista");
+  lista.innerHTML = "";
+
+  const whereLabel = document.createElement("strong");
+  whereLabel.className = "where-oznaka";
+  whereLabel.textContent = "WHERE";
+  lista.appendChild(whereLabel);
+
+  uvjeti.forEach((item, idx) => {
+    if (idx > 0) {
+      const opSel = document.createElement("select");
+      opSel.className = "op-select";
+      ["AND", "OR"].forEach(opVal => {
+        const opt = document.createElement("option");
+        opt.value = opVal;
+        opt.textContent = opVal;
+        if (item.op === opVal) opt.selected = true;
+        opSel.appendChild(opt);
+      });
+      opSel.onchange = (e) => { item.op = e.target.value; osvjeziRezultat(); };
+      lista.appendChild(opSel);
+    }
+
+    const sel = document.createElement("select");
+    const emptyOpt = document.createElement("option");
+    emptyOpt.value = "";
+    emptyOpt.textContent = "-- odaberi trag --";
+    sel.appendChild(emptyOpt);
+
+    opcijeUvjeta.forEach(u => {
+      const opt = document.createElement("option");
+      opt.value = u;
+      opt.textContent = u;
+      if (item.uvjet === u) opt.selected = true;
+      sel.appendChild(opt);
+    });
+
+    sel.onchange = (e) => { item.uvjet = e.target.value; osvjeziRezultat(); };
+    lista.appendChild(sel);
+
+    if (uvjeti.length > 1) {
+      const rmBtn = document.createElement("button");
+      rmBtn.className = "remove";
+      rmBtn.textContent = "✕";
+      rmBtn.title = "Ukloni uvjet";
+      rmBtn.onclick = () => {
+        uvjeti.splice(idx, 1);
+        renderKontrole();
+        osvjeziRezultat();
+      };
+      lista.appendChild(rmBtn);
+    }
+  });
+}
+
+function dodajUvjet() {
+  uvjeti.push({ op: "AND", uvjet: "" });
+  renderKontrole();
+  osvjeziRezultat();
+}
+
+function ocistiUvjete() {
+  uvjeti = [
+    { op: "AND", uvjet: "" },
+    { op: "AND", uvjet: "" }
+  ];
+  renderKontrole();
+  osvjeziRezultat();
+}
+
+function osvjeziNapredak() {
+  document.getElementById("brojacSlucaja").textContent = `Slučaj ${trenutni + 1} od ${zadaci.length}`;
+  document.getElementById("rijesenoBrojac").textContent = `Riješeno: ${rijeseni.size} / ${zadaci.length}`;
+
+  const gumbDalje = document.getElementById("gumbDalje");
+  if (trenutni === zadaci.length - 1) {
+    gumbDalje.textContent = rijeseni.size === zadaci.length ? "Prikaži značku 🏅" : "Završi";
+    gumbDalje.disabled = !rijeseni.has(trenutni);
+  } else {
+    gumbDalje.textContent = "Sljedeći slučaj ➔";
+    gumbDalje.disabled = !rijeseni.has(trenutni);
+  }
+
+  const znacka = document.getElementById("znackaKartica");
+  if (rijeseni.size === zadaci.length) {
+    znacka.classList.add("vidljivo");
+  }
+}
+
+function osvjeziRezultat() {
+  const aktivni = uvjeti.filter(u => u.uvjet !== "");
+  const koristiOr = aktivni.slice(1).some(u => u.op === "OR");
+
+  let sql = "SELECT * FROM Sumnjivci";
+  if (aktivni.length > 0) {
+    const dio = aktivni.map((u, i) => (i === 0 ? u.uvjet : `${u.op} ${u.uvjet}`)).join(" ");
+    sql += ` WHERE ${dio}`;
+  }
+  sql += ";";
+  document.getElementById("sqlPrikaz").textContent = sql;
+
+  const filtrirani = podaci.filter(osoba => {
+    if (aktivni.length === 0) return true;
+    let rez = provjeriUvjet(osoba, aktivni[0].uvjet);
+    for (let i = 1; i < aktivni.length; i++) {
+      const val = provjeriUvjet(osoba, aktivni[i].uvjet);
+      rez = aktivni[i].op === "AND" ? (rez && val) : (rez || val);
+    }
+    return rez;
+  });
+
+  const tbody = document.getElementById("tablicaTijelo");
+  tbody.innerHTML = "";
+  filtrirani.forEach(o => {
+    const tr = document.createElement("tr");
+    tr.className = "match";
+    tr.innerHTML = `<td>${o.id}</td><td><strong>${o.ime}</strong></td><td>${o.labos}</td><td>${o.kava}</td><td>${o.otisao}:00</td><td>${o.majica}</td><td>${o.jezik}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  const status = document.getElementById("statusPoruka");
+  const zadatak = zadaci[trenutni];
+  const cilj = zadatak.rjesenjeId;
+
+  if (filtrirani.length === 1 && filtrirani[0].id === cilj) {
+    if (zadatak.zahtijevaOr && !koristiOr) {
+      status.innerHTML = `<span style="color:#fbbf24">Skoro! Ovaj slučaj traži da u upitu iskoristiš i operator <strong>OR</strong>.</span>`;
+    } else {
+      rijeseni.add(trenutni);
+      status.innerHTML = `<span style="color:#4ade80">🎉 Točno! Krivac je ${filtrirani[0].ime}. Slučaj je riješen!</span>`;
+    }
+  } else if (filtrirani.length === 1 && filtrirani[0].id !== cilj) {
+    status.innerHTML = `<span style="color:#f87171">Ostala je samo jedna osoba (${filtrirani[0].ime}), ali to nije pravi krivac za ovaj slučaj. Provjeri tragove!</span>`;
+  } else if (filtrirani.length === 0) {
+    status.innerHTML = `<span style="color:#f87171">⚠️ Nitko ne odgovara ovom upitu (0 redaka). Provjeri tragove ili AND / OR.</span>`;
+  } else {
+    status.innerHTML = `<span style="color:#fbbf24">Pronađeno ${filtrirani.length} sumnjivaca. Dodaj još tragova ili prilagodi AND / OR da ostane samo 1!</span>`;
+  }
+
+  osvjeziNapredak();
+}
+
+function sljedeciZadatak() {
+  if (trenutni < zadaci.length - 1) {
+    trenutni++;
+    document.getElementById("opisZadatka").textContent = zadaci[trenutni].tekst;
+    ocistiUvjete();
+  } else if (rijeseni.size === zadaci.length) {
+    document.getElementById("znackaKartica").classList.add("vidljivo");
+    document.getElementById("znackaKartica").scrollIntoView({ behavior: "smooth" });
+  }
+}
+
+function pokreniPonovno() {
+  trenutni = 0;
+  rijeseni.clear();
+  document.getElementById("znackaKartica").classList.remove("vidljivo");
+  document.getElementById("opisZadatka").textContent = zadaci[0].tekst;
+  ocistiUvjete();
+}
+
+document.getElementById("opisZadatka").textContent = zadaci[0].tekst;
+renderKontrole();
+osvjeziRezultat();
+</script>
+</body>
+</html>

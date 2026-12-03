@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logički Mastermind – Odjel za informatiku</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: system-ui, sans-serif;
+    background: radial-gradient(circle at 20% 10%, rgba(129, 140, 248, 0.14), transparent 50%), #0f172a;
+    background-attachment: fixed;
+    color: #f8fafc;
+  }
+
+  .glavni-sadrzaj {
+    flex: 1;
+    width: 100%;
+    max-width: 720px;
+    margin: 20px auto;
+    padding: 0 16px;
+    box-sizing: border-box;
+  }
+
+  .nav-vrh {
+    margin-bottom: 14px;
+  }
+  .natrag-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    background: #1e293b;
+    color: #38bdf8;
+    border: 1px solid #334155;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .natrag-btn:hover {
+    background: #334155;
+    color: #ffffff;
+  }
+
+  h1 { color: #38bdf8; margin-bottom: 4px; }
+  .opis { background: #1e293b; border-left: 4px solid #38bdf8; padding: 12px 16px; border-radius: 6px; margin: 14px 0; line-height: 1.5; }
+  .odabir { display: flex; gap: 10px; align-items: center; background: #1e293b; padding: 16px; border-radius: 8px; flex-wrap: wrap; }
+  select { padding: 10px 14px; font-size: 18px; font-weight: bold; border-radius: 6px; background: #0f172a; color: #38bdf8; border: 1px solid #475569; }
+  button { padding: 10px 18px; font-size: 15px; font-weight: bold; border-radius: 6px; border: none; cursor: pointer; }
+  button.provjeri { background: #10b981; color: #064e3b; }
+  button.nova { background: #334155; color: #f8fafc; margin-left: auto; }
+  .povijest { margin-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+  .red { display: flex; justify-content: space-between; align-items: center; background: #1e293b; padding: 10px 14px; border-radius: 6px; border: 1px solid #334155; }
+  .kod-prikaz { font-family: monospace; font-size: 20px; letter-spacing: 6px; color: #f8fafc; font-weight: bold; }
+  .rezultat-prikaz { font-size: 15px; }
+  .poruka { margin-top: 14px; font-size: 18px; font-weight: bold; min-height: 28px; }
+
+  .znacka-kartica {
+    display: none;
+    background: #1e293b;
+    border: 2px solid #10b981;
+    border-radius: 12px;
+    padding: 18px;
+    margin-top: 16px;
+  }
+  .znacka-kartica.vidljivo { display: block; }
+  .znacka-naslov {
+    color: #4ade80;
+    font-size: 20px;
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+
+  /* KONAČNI FOOTER */
+  .full-footer {
+    width: 100%;
+    background: linear-gradient(135deg, #172554 0%, #0f172a 100%);
+    border-top: 2px solid #0284c7;
+    margin-top: 40px;
+    padding: 20px 16px;
+    box-sizing: border-box;
+  }
+  .footer-unutarnji {
+    max-width: 1060px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .footer-podaci {
+    color: #e2e8f0;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .footer-podaci strong {
+    color: #ffffff;
+  }
+  .footer-loga {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .logo-kvadrat {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    overflow: hidden;
+    padding: 0;
+    box-sizing: border-box;
+    display: block;
+  }
+  .logo-kvadrat.bijela-podloga {
+    background: #ffffff;
+  }
+  .logo-kvadrat.tamna-podloga {
+    background: #0f172a;
+    border: 1px solid #38bdf8;
+  }
+  .logo-kvadrat img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<main class="glavni-sadrzaj">
+  <div class="nav-vrh">
+    <a class="natrag-btn" href="../index.html">← Povratak na početnu</a>
+  </div>
+
+  <h1>🧠 Logički Mastermind: Probij 4-znamenkasti kod</h1>
+  <div class="opis">
+    Računalo je generiralo tajni kod od <strong>4 znamenke (1–6, znamenke se mogu ponavljati)</strong>. Imaš <strong>10 pokušaja</strong> za pogoditi kod
+    <br>🟢 = točna znamenka na točnom mjestu &nbsp;|&nbsp; 🟡 = točna znamenka na krivom mjestu
+  </div>
+
+  <div class="odabir">
+    <select id="d1"></select>
+    <select id="d2"></select>
+    <select id="d3"></select>
+    <select id="d4"></select>
+    <button class="provjeri" id="btnProvjeri" onclick="provjeriPokusaj()">Provjeri kod</button>
+    <button class="nova" onclick="novaIgra()">Nova igra</button>
+  </div>
+
+  <div class="poruka" id="poruka"></div>
+
+  <div class="znacka-kartica" id="znackaMastermind">
+    <div class="znacka-naslov">🏅 ZNAČKA LOGIČKOG MASTERMINDA DODIJELJENA!</div>
+    <p style="margin: 8px 0; color: #e2e8f0; line-height: 1.5;">
+      Svaka čast! Uspješno si probio tajni kod i pokazao izvrsno logičko zaključivanje na temelju povratnih informacija.
+    </p>
+    <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px;">
+      <button class="provjeri" onclick="novaIgra()">Igraj ponovno</button>
+      <a class="natrag-btn" href="index.html">← Povratak na početnu</a>
+    </div>
+  </div>
+
+  <div class="povijest" id="povijest"></div>
+</main>
+
+<footer class="full-footer">
+  <div class="footer-unutarnji">
+    <div class="footer-podaci">
+      <div><strong>Prirodoslovno-matematički fakultet Split</strong></div>
+      <div>Odjel za informatiku</div>
+      <div style="color: #93c5fd;">Ruđera Boškovića 33, 21000 Split</div>
+    </div>
+
+    <div class="footer-loga">
+      <div class="logo-kvadrat bijela-podloga">
+        <img src="../img/pmf_logo.jpg" alt="Logo fakulteta">
+      </div>
+      <div class="logo-kvadrat tamna-podloga">
+        <img src="../img/O_I_logo.png" alt="Logo odjela">
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+let tajniKod = [];
+let pokusaji = 0;
+const maxPokusaja = 10;
+
+function popuniIzbornike() {
+  ["d1", "d2", "d3", "d4"].forEach(id => {
+    const sel = document.getElementById(id);
+    sel.innerHTML = "";
+    for (let i = 1; i <= 6; i++) {
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = i;
+      sel.appendChild(opt);
+    }
+  });
+}
+
+function novaIgra() {
+  tajniKod = Array.from({ length: 4 }, () => Math.floor(Math.random() * 6) + 1);
+  pokusaji = 0;
+  document.getElementById("povijest").innerHTML = "";
+  document.getElementById("poruka").textContent = "";
+  document.getElementById("btnProvjeri").disabled = false;
+  document.getElementById("znackaMastermind").classList.remove("vidljivo");
+  popuniIzbornike();
+}
+
+function provjeriPokusaj() {
+  if (pokusaji >= maxPokusaja) return;
+  pokusaji++;
+
+  const unos = ["d1", "d2", "d3", "d4"].map(id => Number(document.getElementById(id).value));
+  let tocnoMjesto = 0;
+  let krivoMjesto = 0;
+
+  const tajniKopija = [...tajniKod];
+  const unosKopija = [...unos];
+
+  for (let i = 0; i < 4; i++) {
+    if (unosKopija[i] === tajniKopija[i]) {
+      tocnoMjesto++;
+      tajniKopija[i] = null;
+      unosKopija[i] = null;
+    }
+  }
+
+  for (let i = 0; i < 4; i++) {
+    if (unosKopija[i] !== null) {
+      const idx = tajniKopija.indexOf(unosKopija[i]);
+      if (idx !== -1) {
+        krivoMjesto++;
+        tajniKopija[idx] = null;
+      }
+    }
+  }
+
+  const red = document.createElement("div");
+  red.className = "red";
+  red.innerHTML = `
+    <span>#${pokusaji}</span>
+    <span class="kod-prikaz">${unos.join(" ")}</span>
+    <span class="rezultat-prikaz">🟢 ${tocnoMjesto} &nbsp;&nbsp; 🟡 ${krivoMjesto}</span>
+  `;
+  document.getElementById("povijest").prepend(red);
+
+  const porukaEl = document.getElementById("poruka");
+  if (tocnoMjesto === 4) {
+    porukaEl.innerHTML = `<span style="color:#4ade80">🎉 Bravo! Probio si kod (${tajniKod.join("")}) u ${pokusaji}. pokušaju!</span>`;
+    document.getElementById("btnProvjeri").disabled = true;
+    document.getElementById("znackaMastermind").classList.add("vidljivo");
+  } else if (pokusaji >= maxPokusaja) {
+    porukaEl.innerHTML = `<span style="color:#f87171">Kraj igre! Tajni kod je bio: ${tajniKod.join("")}. Klikni 'Nova igra'.</span>`;
+    document.getElementById("btnProvjeri").disabled = true;
+  } else {
+    porukaEl.innerHTML = `<span style="color:#fbbf24">Preostalo pokušaja: ${maxPokusaja - pokusaji}</span>`;
+  }
+}
+
+novaIgra();
+</script>
+</body>
+</html>

@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pametni sustav – Arhitektura računala</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: system-ui, sans-serif;
+    background: radial-gradient(circle at 80% 10%, rgba(245, 158, 11, 0.12), transparent 50%), #0f172a;
+    background-attachment: fixed;
+    color: #f8fafc;
+  }
+
+  .glavni-sadrzaj {
+    flex: 1;
+    width: 100%;
+    max-width: 860px;
+    margin: 16px auto;
+    padding: 0 14px;
+    box-sizing: border-box;
+  }
+
+  .nav-vrh {
+    margin-bottom: 12px;
+  }
+  .natrag-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    background: #1e293b;
+    color: #38bdf8;
+    border: 1px solid #334155;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .natrag-btn:hover {
+    background: #334155;
+    color: #ffffff;
+  }
+
+  h1 { color: #38bdf8; margin-bottom: 4px; font-size: 24px; }
+  .opis { background: #1e293b; border-left: 4px solid #38bdf8; padding: 10px 14px; border-radius: 6px; margin: 12px 0; line-height: 1.45; color: #cbd5e1; font-size: 14px; }
+
+  /* FOKUS: Rješavanje problema */
+  .problem-fokus {
+    background: #172554;
+    border: 2px solid #f59e0b;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 16px 0;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+  }
+  .problem-zaglavlje {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .problem-oznaka {
+    background: #f59e0b;
+    color: #0f172a;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.4px;
+  }
+  .problem-naslov {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fef3c7;
+    margin: 4px 0 8px;
+  }
+  .problem-tekst {
+    font-size: 15px;
+    line-height: 1.5;
+    color: #f8fafc;
+    background: rgba(15, 23, 42, 0.65);
+    padding: 12px 14px;
+    border-radius: 8px;
+    border-left: 4px solid #fbbf24;
+  }
+  .opcije { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  .opcija-btn {
+    padding: 10px 14px;
+    border-radius: 8px;
+    border: 1px solid #64748b;
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+    line-height: 1.35;
+  }
+  .opcija-btn:hover { border-color: #fbbf24; background: #1e293b; }
+  .status { margin-top: 12px; font-weight: bold; font-size: 14px; min-height: 22px; line-height: 1.4; }
+  .donja-traka {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(148, 163, 184, 0.25);
+    gap: 8px;
+  }
+  .dalje-btn { padding: 9px 16px; border-radius: 6px; border: none; background: #10b981; color: #064e3b; font-weight: bold; font-size: 14px; cursor: pointer; }
+  .dalje-btn:disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
+
+  .znacka-kartica {
+    display: none;
+    background: #0f172a;
+    border: 2px solid #10b981;
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 14px;
+  }
+  .znacka-kartica.vidljivo { display: block; }
+  .znacka-naslov {
+    color: #4ade80;
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+
+  /* Kompaktniji dio za senzore i sklopove */
+  .sekcija-naslov {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: #94a3b8;
+    margin: 16px 0 6px;
+    font-weight: 700;
+  }
+  .ulazi-panel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: #1e293b; padding: 10px; border-radius: 8px; }
+  @media (max-width: 600px) {
+    .ulazi-panel { grid-template-columns: 1fr; gap: 6px; padding: 8px; }
+    .ulaz-box { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; text-align: left; }
+    .ulaz-oznaka { display: none; }
+    .ulaz-naziv { min-height: 0; margin: 0; font-size: 13px; flex: 1; }
+    .ulaz-btn { width: auto; padding: 7px 10px; font-size: 13px; white-space: nowrap; }
+  }
+  .ulaz-box { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px; text-align: center; }
+  .ulaz-oznaka { font-size: 11px; color: #38bdf8; font-weight: bold; }
+  .ulaz-naziv { font-size: 14px; font-weight: 600; color: #e2e8f0; margin: 4px 0 8px; min-height: 34px; display: flex; align-items: center; justify-content: center; }
+  .ulaz-btn { width: 100%; padding: 9px; font-size: 14px; font-weight: bold; border-radius: 6px; border: 1px solid #475569; background: #1e293b; color: #38bdf8; cursor: pointer; }
+  .ulaz-btn.aktivan { background: #0284c7; color: #fff; border-color: #38bdf8; }
+
+  .izlazi-panel { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 8px; }
+  @media (max-width: 600px) { .izlazi-panel { grid-template-columns: 1fr; gap: 8px; } }
+  .lampa-box { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 12px; }
+  .lampa-vrh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .lampa { width: 20px; height: 20px; border-radius: 50%; background: #334155; border: 2px solid #475569; }
+  .lampa.on { background: #4ade80; border-color: #22c55e; box-shadow: 0 0 12px rgba(74, 222, 128, 0.7); }
+  .izraz-kod { font-size: 13px; color: #e2e8f0; background: #020617; padding: 8px 10px; border-radius: 6px; line-height: 1.4; }
+  .formula-tag { display: block; font-family: monospace; font-size: 12px; color: #38bdf8; margin-top: 4px; }
+
+  /* KONAČNI FOOTER */
+  .full-footer {
+    width: 100%;
+    background: linear-gradient(135deg, #172554 0%, #0f172a 100%);
+    border-top: 2px solid #0284c7;
+    margin-top: 40px;
+    padding: 20px 16px;
+    box-sizing: border-box;
+  }
+  .footer-unutarnji {
+    max-width: 1060px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .footer-podaci {
+    color: #e2e8f0;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .footer-podaci strong {
+    color: #ffffff;
+  }
+  .footer-loga {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .logo-kvadrat {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    overflow: hidden;
+    padding: 0;
+    box-sizing: border-box;
+    display: block;
+  }
+  .logo-kvadrat.bijela-podloga {
+    background: #ffffff;
+  }
+  .logo-kvadrat.tamna-podloga {
+    background: #0f172a;
+    border: 1px solid #38bdf8;
+  }
+  .logo-kvadrat img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<main class="glavni-sadrzaj">
+  <div class="nav-vrh">
+    <a class="natrag-btn" href="../index.html">← Povratak na početnu</a>
+  </div>
+
+  <h1>🛠️ Inženjer na terenu: Popravi logiku uređaja</h1>
+  <div class="opis">
+    U stvarnim uređajima suvišni senzori troše energiju i stvaraju kvarove. Isprobaj prekidače (<strong>0</strong> = isključeno, <strong>1</strong> = uključeno) i pronađi najjednostavniji način da uređaj radi ispravno!
+  </div>
+
+  <section class="problem-fokus" aria-label="Zadatak rješavanja problema">
+    <div class="problem-zaglavlje">
+      <span class="problem-oznaka" id="brojacScenarija">SLUČAJ 1 OD 4</span>
+      <span id="rezultatUkupno" style="color: #cbd5e1; font-size: 14px; font-weight: 600;">Riješeno: 0 / 4</span>
+    </div>
+    <div class="problem-naslov" id="naslovScenarija"></div>
+    <div class="problem-tekst" id="pitanjeScenarija"></div>
+
+    <div class="opcije" id="opcijeScenarija"></div>
+    <div class="status" id="statusScenarija"></div>
+
+    <div class="donja-traka">
+      <button class="dalje-btn" id="btnDalje" onclick="sljedeciScenarij()" disabled>Sljedeći slučaj ➔</button>
+    </div>
+
+    <div class="znacka-kartica" id="znackaInzenjer">
+      <div class="znacka-naslov">🏅 ZNAČKA INŽENJERA NA TERENU DODIJELJENA!</div>
+      <p style="margin: 6px 0 10px; color: #e2e8f0; line-height: 1.5; font-size: 14px;">
+        Odličan posao! Riješio si svih <strong>4 slučaja</strong> i pokazao kako se optimizacijom i pojednostavljenjem logike dobivaju pouzdaniji i učinkovitiji sustavi.
+      </p>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        <button class="dalje-btn" onclick="resetirajInzenjera()">Riješi ponovno</button>
+        <a class="natrag-btn" href="index.html">← Povratak na početnu</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="sekcija-naslov">1. Isprobaj senzore uređaja</div>
+  <div class="ulazi-panel">
+    <div class="ulaz-box">
+      <div class="ulaz-oznaka">SENZOR A</div>
+      <div class="ulaz-naziv" id="nazivA"></div>
+      <button class="ulaz-btn" id="btnA" onclick="prebaciUlaz('A')">0 – Isključeno</button>
+    </div>
+    <div class="ulaz-box">
+      <div class="ulaz-oznaka">SENZOR B</div>
+      <div class="ulaz-naziv" id="nazivB"></div>
+      <button class="ulaz-btn" id="btnB" onclick="prebaciUlaz('B')">0 – Isključeno</button>
+    </div>
+    <div class="ulaz-box">
+      <div class="ulaz-oznaka">SENZOR C</div>
+      <div class="ulaz-naziv" id="nazivC"></div>
+      <button class="ulaz-btn" id="btnC" onclick="prebaciUlaz('C')">0 – Isključeno</button>
+    </div>
+  </div>
+
+  <div class="sekcija-naslov">2. Reakcija sustava (lampica = uređaj radi)</div>
+  <div class="izlazi-panel">
+    <div class="lampa-box">
+      <div class="lampa-vrh">
+        <strong>Tvornički sklop (prekompliciran)</strong>
+        <span class="lampa" id="lampa1"></span>
+      </div>
+      <div class="izraz-kod" id="tekstIzraza1"></div>
+    </div>
+    <div class="lampa-box">
+      <div class="lampa-vrh">
+        <strong>Pojednostavljeni sklop</strong>
+        <span class="lampa" id="lampa2"></span>
+      </div>
+      <div class="izraz-kod" id="tekstIzraza2">??? (otkriva se nakon točnog odgovora)</div>
+    </div>
+  </div>
+</main>
+
+<footer class="full-footer">
+  <div class="footer-unutarnji">
+    <div class="footer-podaci">
+      <div><strong>Prirodoslovno-matematički fakultet Split</strong></div>
+      <div>Odjel za informatiku</div>
+      <div style="color: #93c5fd;">Ruđera Boškovića 33, 21000 Split</div>
+    </div>
+
+    <div class="footer-loga">
+      <div class="logo-kvadrat bijela-podloga">
+        <img src="../img/pmf_logo.jpg" alt="Logo fakulteta">
+      </div>
+      <div class="logo-kvadrat tamna-podloga">
+        <img src="../img/O_I_logo.png" alt="Logo odjela">
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const stanje = { A: 0, B: 0, C: 0 };
+
+const scenariji = [
+  {
+    naslov: "Svjetlo na hodniku koje se ne gasi",
+    ulazi: { A: "Zidni prekidač", B: "Senzor pokreta", C: "Štedni način" },
+    slozeniOpis: "Svjetli ako je upaljen zidni prekidač I senzor pokreta, ILI ako je upaljen zidni prekidač a senzor pokreta je ugašen.",
+    slozeniFormula: "(A ∧ B) ∨ (A ∧ ¬B)",
+    jednostavniOpis: "Svjetli čim je upaljen zidni prekidač.",
+    jednostavniFormula: "A",
+    racunSlozeni: (A, B, C) => Boolean((A && B) || (A && !B)),
+    racunJednostavni: (A, B, C) => Boolean(A),
+    pitanje: "Senzor pokreta (B) na hodniku se pokvario i stalno javlja grešku. Trenutno svjetlo radi ako su upaljeni i zidni prekidač (A) i senzor pokreta (B), ILI ako je upaljen zidni prekidač (A) dok je senzor pokreta isključen. Što od ovoga zapravo jedino upravlja svjetlom?",
+    opcije: [
+      "Samo zidni prekidač (A) — senzor pokreta (B) uopće ne utječe na svjetlo",
+      "Samo senzor pokreta (B) — zidni prekidač možemo izbaciti",
+      "Svjetlo radi samo kad je uključen štedni način (C)",
+      "Moraju biti uključena sva tri ulaza odjednom"
+    ],
+    tocno: "Samo zidni prekidač (A) — senzor pokreta (B) uopće ne utječe na svjetlo",
+    objasnjenje: "Uspjeh! Maknuli smo pokvareni senzor pokreta i uštedjeli na dijelovima, a svjetlo radi potpuno jednako."
+  },
+  {
+    naslov: "Povratak drona pri gubitku signala",
+    ulazi: { A: "Dron u zraku", B: "Baterija pri kraju", C: "GPS veza" },
+    slozeniOpis: "Vraća se kući ako leti I baterija je pri kraju I ima GPS, ILI ako leti I baterija je pri kraju bez GPS-a.",
+    slozeniFormula: "(A ∧ B ∧ C) ∨ (A ∧ B ∧ ¬C)",
+    jednostavniOpis: "Vraća se kući čim je u zraku i baterija je pri kraju.",
+    jednostavniFormula: "A ∧ B",
+    racunSlozeni: (A, B, C) => Boolean((A && B && C) || (A && B && !C)),
+    racunJednostavni: (A, B, C) => Boolean(A && B),
+    pitanje: "Dron leti u području gdje GPS signal (C) stalno puca. Trenutni program kaže: vrati se kući ako letiš, baterija je pri kraju i imaš GPS — ILI ako letiš, baterija je pri kraju i nemaš GPS. Kako pojednostaviti pravilo za povratak?",
+    opcije: [
+      "Vrati se kući čim si u zraku (A) i baterija je pri kraju (B)",
+      "Vrati se kući samo kad imaš dobar GPS signal (C)",
+      "Vrati se kući tek kad dron sleti na tlo",
+      "Vrati se kući ako je uključeno bilo što od ta tri senzora"
+    ],
+    tocno: "Vrati se kući čim si u zraku (A) i baterija je pri kraju (B)",
+    objasnjenje: "Točno! GPS signal (C) je ovdje suvišan uvjet — dron se sigurno vraća čim je u zraku i baterija oslabi."
+  },
+  {
+    naslov: "Pametno navodnjavanje plastenika",
+    ulazi: { A: "Tlo je mokro", B: "Pada kiša", C: "Ručni prekid" },
+    slozeniOpis: "Pumpa radi sve dok NIJE istovremeno tlo mokro i pada kiša.",
+    slozeniFormula: "¬(A ∧ B)",
+    jednostavniOpis: "Pumpa radi kad je tlo suho ILI kad ne pada kiša.",
+    jednostavniFormula: "¬A ∨ ¬B",
+    racunSlozeni: (A, B, C) => Boolean(!(A && B)),
+    racunJednostavni: (A, B, C) => Boolean(!A || !B),
+    pitanje: "Pumpa za vodu radi sve dok NIJE istovremeno tlo mokro (A) i pada kiša (B). Kako to isto pravilo zapisati jednostavnije tako da znamo kad pumpa sigurno treba raditi?",
+    opcije: [
+      "Pumpa radi kad tlo NIJE mokro ILI kad NE pada kiša",
+      "Pumpa radi samo kad tlo nije mokro I istovremeno ne pada kiša",
+      "Pumpa radi samo dok pada kiša",
+      "Pumpa nikada ne radi ako je tlo mokro"
+    ],
+    tocno: "Pumpa radi kad tlo NIJE mokro ILI kad NE pada kiša",
+    objasnjenje: "Bravo! To u arhitekturi računala zovemo De Morganovo pravilo — jedan složeni uvjet pretvorili smo u dva jednostavna."
+  },
+  {
+    naslov: "Lažni alarm u školskom laboratoriju",
+    ulazi: { A: "Senzor dima", B: "Senzor topline", C: "Otvoren prozor" },
+    slozeniOpis: "Sirena svira ako se upali dim, ILI ako se upale i dim i toplina zajedno.",
+    slozeniFormula: "A ∨ (A ∧ B)",
+    jednostavniOpis: "Sirena svira čim se upali senzor dima.",
+    jednostavniFormula: "A",
+    racunSlozeni: (A, B, C) => Boolean(A || (A && B)),
+    racunJednostavni: (A, B, C) => Boolean(A),
+    pitanje: "Majstor je spojio sirenu tako da svira ako se aktivira senzor dima (A), ILI ako se aktiviraju i dim (A) i toplina (B) zajedno. Koji senzor možemo slobodno odspojiti jer ne mijenja rad sirene?",
+    opcije: [
+      "Senzor topline (B) — dim (A) sam pali sirenu u svim slučajevima",
+      "Senzor dima (A) — toplina (B) je dovoljna za alarm",
+      "Oba senzora jer prozor (C) kontrolira sirenu",
+      "Nijedan, bez oba senzora sirena nikad neće raditi"
+    ],
+    tocno: "Senzor topline (B) — dim (A) sam pali sirenu u svim slučajevima",
+    objasnjenje: "Odlično! Uvjet 'dim I toplina' već je pokriven samim senzorom dima, pa je dodatno ožičenje bilo čisti višak."
+  }
+];
+
+let idxScenarija = 0;
+let rijeseniScenariji = new Set();
+
+function prebaciUlaz(ulaz) {
+  stanje[ulaz] = stanje[ulaz] ? 0 : 1;
+  osvjeziSve();
+}
+
+function osvjeziSve() {
+  const sc = scenariji[idxScenarija];
+  document.getElementById("nazivA").textContent = sc.ulazi.A;
+  document.getElementById("nazivB").textContent = sc.ulazi.B;
+  document.getElementById("nazivC").textContent = sc.ulazi.C;
+
+  ["A", "B", "C"].forEach(k => {
+    const btn = document.getElementById("btn" + k);
+    btn.textContent = stanje[k] === 1 ? "1 – Aktivno" : "0 – Isključeno";
+    btn.classList.toggle("aktivan", stanje[k] === 1);
+  });
+
+  const f1 = sc.racunSlozeni(stanje.A, stanje.B, stanje.C) ? 1 : 0;
+  const f2 = sc.racunJednostavni(stanje.A, stanje.B, stanje.C) ? 1 : 0;
+  const prikazan = rijeseniScenariji.has(idxScenarija);
+
+  document.getElementById("tekstIzraza1").innerHTML = `${sc.slozeniOpis}<span class="formula-tag">Zapis u sklopu: ${sc.slozeniFormula}</span>`;
+  document.getElementById("lampa1").classList.toggle("on", f1 === 1);
+
+  if (prikazan) {
+    document.getElementById("tekstIzraza2").innerHTML = `${sc.jednostavniOpis}<span class="formula-tag">Optimizirani zapis: ${sc.jednostavniFormula}</span>`;
+    document.getElementById("lampa2").classList.toggle("on", f2 === 1);
+  } else {
+    document.getElementById("tekstIzraza2").textContent = "??? (otkriva se nakon točnog odgovora)";
+    document.getElementById("lampa2").classList.remove("on");
+  }
+}
+
+function ucitajScenarij() {
+  const sc = scenariji[idxScenarija];
+  document.getElementById("brojacScenarija").textContent = `SLUČAJ ${idxScenarija + 1} OD ${scenariji.length}`;
+  document.getElementById("naslovScenarija").textContent = sc.naslov;
+  document.getElementById("pitanjeScenarija").textContent = sc.pitanje;
+  document.getElementById("statusScenarija").textContent = "";
+
+  const btnDalje = document.getElementById("btnDalje");
+  if (idxScenarija === scenariji.length - 1) {
+    btnDalje.textContent = rijeseniScenariji.size === scenariji.length ? "Prikaži značku 🏅" : "Završi";
+  } else {
+    btnDalje.textContent = "Sljedeći slučaj ➔";
+  }
+  btnDalje.disabled = !rijeseniScenariji.has(idxScenarija);
+
+  document.getElementById("rezultatUkupno").textContent = `Riješeno: ${rijeseniScenariji.size} / ${scenariji.length}`;
+
+  const opcijeEl = document.getElementById("opcijeScenarija");
+  opcijeEl.innerHTML = "";
+  sc.opcije.forEach(op => {
+    const btn = document.createElement("button");
+    btn.className = "opcija-btn";
+    btn.textContent = op;
+    btn.onclick = () => provjeriOdgovor(op);
+    opcijeEl.appendChild(btn);
+  });
+
+  osvjeziSve();
+}
+
+function provjeriOdgovor(odabir) {
+  const sc = scenariji[idxScenarija];
+  const statusEl = document.getElementById("statusScenarija");
+  if (odabir === sc.tocno) {
+    rijeseniScenariji.add(idxScenarija);
+    osvjeziSve();
+    statusEl.innerHTML = `<span style="color:#4ade80">✓ ${sc.objasnjenje}</span>`;
+
+    const btnDalje = document.getElementById("btnDalje");
+    btnDalje.disabled = false;
+    if (idxScenarija === scenariji.length - 1 && rijeseniScenariji.size === scenariji.length) {
+      btnDalje.textContent = "Prikaži značku 🏅";
+      document.getElementById("znackaInzenjer").classList.add("vidljivo");
+    }
+
+    document.getElementById("rezultatUkupno").textContent = `Riješeno: ${rijeseniScenariji.size} / ${scenariji.length}`;
+  } else {
+    statusEl.innerHTML = `<span style="color:#f87171">✗ Nije to — probaj prebaciti senzore A, B i C gore-dolje i pogledaj kad se pali lampica.</span>`;
+  }
+}
+
+function sljedeciScenarij() {
+  if (idxScenarija < scenariji.length - 1) {
+    idxScenarija++;
+    ucitajScenarij();
+  } else if (rijeseniScenariji.size === scenariji.length) {
+    document.getElementById("znackaInzenjer").classList.add("vidljivo");
+    document.getElementById("znackaInzenjer").scrollIntoView({ behavior: "smooth" });
+  }
+}
+
+function resetirajInzenjera() {
+  idxScenarija = 0;
+  rijeseniScenariji.clear();
+  stanje.A = 0;
+  stanje.B = 0;
+  stanje.C = 0;
+  document.getElementById("znackaInzenjer").classList.remove("vidljivo");
+  ucitajScenarij();
+}
+
+ucitajScenarij();
+</script>
+</body>
+</html>

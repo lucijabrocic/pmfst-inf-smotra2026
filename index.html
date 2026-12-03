@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Odjel za informatiku – Interaktivne igre</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: system-ui, sans-serif;
+    background: #0f172a;
+    color: #f8fafc;
+  }
+
+  .glavni-sadrzaj {
+    flex: 1;
+    width: 100%;
+    max-width: 1060px;
+    margin: 28px auto;
+    padding: 0 16px;
+    box-sizing: border-box;
+  }
+
+  /* CENTRIRANI HEADER */
+  .page-header {
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .header-naslov-red {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .header-krug {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .header-krug img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .page-header h1 {
+    color: #38bdf8;
+    margin: 0;
+    font-size: 28px;
+  }
+  .podnaslov {
+    color: #cbd5e1;
+    line-height: 1.55;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  /* POZADINA I OKVIR IZA KUĆICA S IGRAMA */
+  .zona-igara {
+    background:
+      radial-gradient(circle at top right, rgba(56, 189, 248, 0.14), transparent 55%),
+      radial-gradient(circle at bottom left, rgba(16, 185, 129, 0.10), transparent 55%),
+      rgba(15, 23, 42, 0.75);
+    border: 1px solid #293b55;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 12px 30px rgba(0, 0, 0, 0.25);
+  }
+  @media (max-width: 600px) {
+    .zona-igara { padding: 14px; border-radius: 12px; }
+  }
+
+  /* MREŽA KARTICA */
+  .mreza { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+  .kartica {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .kartica:hover {
+    transform: translateY(-2px);
+    border-color: #38bdf8;
+  }
+  .oznaka { display: inline-block; font-size: 12px; font-weight: bold; padding: 4px 8px; border-radius: 4px; background: #0f172a; color: #38bdf8; border: 1px solid #334155; margin-bottom: 10px; }
+  .kartica h2 { margin: 0 0 8px; font-size: 19px; color: #f8fafc; }
+  .kartica p { margin: 0 0 16px; color: #cbd5e1; font-size: 14px; line-height: 1.45; }
+  .igraj-btn { display: inline-block; text-align: center; text-decoration: none; background: #10b981; color: #064e3b; font-weight: bold; padding: 10px 14px; border-radius: 6px; }
+  .igraj-btn:hover { background: #34d399; }
+
+  /* OBOJENI FOOTER PREKO CIJELE ŠIRINE STRANICE */
+  .full-footer {
+    width: 100%;
+    background: linear-gradient(135deg, #172554 0%, #0f172a 100%);
+    border-top: 2px solid #0284c7;
+    margin-top: 40px;
+    padding: 20px 16px;
+    box-sizing: border-box;
+  }
+  .footer-unutarnji {
+    max-width: 1060px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .footer-podaci { color: #e2e8f0; font-size: 14px; line-height: 1.55; }
+  .footer-podaci strong { color: #ffffff; }
+  .footer-loga { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+
+  /* OBA OKVIRIĆA ISTE VELIČINE (56x56 px), SLIKA ISPUNI CIJELI OKVIR */
+  .logo-kvadrat {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    overflow: hidden;
+    padding: 0;
+    box-sizing: border-box;
+    display: block;
+  }
+  .logo-kvadrat.bijela-podloga {
+    background: #ffffff;
+  }
+  .logo-kvadrat.tamna-podloga {
+    background: #0f172a;
+    border: 1px solid #38bdf8;
+  }
+  .logo-kvadrat img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<main class="glavni-sadrzaj">
+  <header class="page-header">
+    <div class="header-naslov-red">
+      <span class="header-krug">
+        <img src="img/O_I_logo.png" alt="Logo Odjela za informatiku">
+      </span>
+      <h1>Odjel za informatiku – Interaktivni kutak 🎮</h1>
+    </div>
+    <p class="podnaslov">
+      Skenirao/la si QR kod i otvorio/la naše interaktivne izazove. Odaberi bilo koju od 7 igara i isprobaj kako razmišljamo na studiju!
+    </p>
+  </header>
+
+  <section class="zona-igara" aria-label="Popis interaktivnih igara">
+    <div class="mreza">
+      <!-- 1 -->
+      <div class="kartica">
+        <div>
+          <span class="oznaka">BAZE PODATAKA</span>
+          <h2>🔍 SQL Detektiv</h2>
+          <p>Riješi 5 zagonetnih slučajeva i osvoji značku SQL detektiva.</p>
+        </div>
+        <a class="igraj-btn" href="games/SQL_Detektiv.html">Pokreni igru</a>
+      </div>
+
+      <!-- 2 -->
+      <div class="kartica">
+        <div>
+          <span class="oznaka">OPERACIJSKI SUSTAVI</span>
+          <h2>💻 Operacija: Spasi Server</h2>
+          <p>Uđi u Linux terminal, pronađi skrivenu datoteku i PIN te zaustavi sumnjivi proces.</p>
+        </div>
+        <a class="igraj-btn" href="games/spasi_server.html">Pokreni igru</a>
+      </div>
+
+      <!-- 3 -->
+      <div class="kartica">
+        <div>
+          <span class="oznaka">ARHITEKTURA RAČUNALA</span>
+          <h2>🛠️ Inženjer na terenu</h2>
+          <p>Riješi 4 stvarna problema s uređajima i senzorima te pojednostavi logiku rada sklopa.</p>
+        </div>
+        <a class="igraj-btn" href="games/inzenjer.html">Pokreni igru</a>
+      </div>
+
+      <!-- 4 -->
+      <div class="kartica">
+        <div>
+          <span class="oznaka">LOGIKA I ZAKLJUČIVANJE</span>
+          <h2>🧠 Logički Mastermind</h2>
+          <p>Pogodi tajni 4-znamenkasti kod u najviše 10 pokušaja i postani logički Mastermind.</p>
+        </div>
+        <a class="igraj-btn" href="games/mastermind.html">Pokreni igru</a>
+      </div>
+
+      <!-- 5 -->
+      <div class="kartica">
+        <div>
+          <span class="oznaka">IZAZOV 5</span>
+          <h2>🎯 Igra kolegice #1</h2>
+          <p>Kratak opis igre kolegice i što učenici u njoj isprobavaju.</p>
+        </div>
+        <a class="igraj-btn" href="games/igra5.html">Pokreni igru</a>
+      </div>
+
+      <!-- 6 -->
+      <div class="kartica">
+        <div>
+          <span class="oznaka">IZAZOV 6</span>
+          <h2>🚀 Igra kolegice #2</h2>
+          <p>Kratak opis igre kolegice i što učenici u njoj isprobavaju.</p>
+        </div>
+        <a class="igraj-btn" href="games/igra6.html">Pokreni igru</a>
+      </div>
+
+      <!-- 7 -->
+      <div class="kartica">
+        <div>
+          <span class="oznaka">IZAZOV 7</span>
+          <h2>🧩 Igra kolegice #3</h2>
+          <p>Kratak opis igre kolegice i što učenici u njoj isprobavaju.</p>
+        </div>
+        <a class="igraj-btn" href="games/igra7.html">Pokreni igru</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="full-footer">
+  <div class="footer-unutarnji">
+    <div class="footer-podaci">
+      <div><strong>Prirodoslovno-matematički fakultet Split</strong></div>
+      <div>Odjel za informatiku</div>
+      <div style="color: #93c5fd;">Ruđera Boškovića 33, 21000 Split</div>
+    </div>
+
+    <div class="footer-loga">
+      <div class="logo-kvadrat bijela-podloga">
+        <img src="img/pmf_logo.jpg" alt="Logo fakulteta">
+      </div>
+      <div class="logo-kvadrat tamna-podloga">
+        <img src="img/O_I_logo.png" alt="Logo odjela">
+      </div>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
