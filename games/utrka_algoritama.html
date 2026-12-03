@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🏁 Utrka algoritama | Odjel za informatiku</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: system-ui, sans-serif;
+    background: radial-gradient(circle at 70% 0%, rgba(56, 189, 248, 0.08), transparent 50%), #0f172a;
+    background-attachment: fixed;
+    color: #f8fafc;
+  }
+
+  .glavni-sadrzaj {
+    flex: 1;
+    width: 100%;
+    max-width: 1060px;
+    margin: 20px auto;
+    padding: 0 16px;
+    box-sizing: border-box;
+  }
+
+  .nav-vrh {
+    margin-bottom: 14px;
+    font-family: system-ui, sans-serif;
+  }
+  .natrag-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    background: #1e293b;
+    color: #38bdf8;
+    border: 1px solid #334155;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .natrag-btn:hover {
+    background: #334155;
+    color: #ffffff;
+  }
+
+  h1 { color: #38bdf8; margin: 0 0 8px; }
+  .prica {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-left: 4px solid #38bdf8;
+    border-radius: 8px;
+    padding: 14px 16px;
+    color: #cbd5e1;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    font-size: 15px;
+  }
+
+  /* Status i bodovi */
+  .hud {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .bodovi-grupa { display: flex; gap: 10px; flex-wrap: wrap; }
+  .bedz {
+    background: #1e293b;
+    border: 1px solid #334155;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 14px;
+    color: #cbd5e1;
+  }
+  .bedz strong { color: #38bdf8; }
+
+  /* Kontrole igre */
+  .upravljanje {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .korak-naslov {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #94a3b8;
+    margin-bottom: 8px;
+    font-weight: bold;
+  }
+  .gumbi-red { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .btn {
+    padding: 9px 14px;
+    border-radius: 6px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: #f8fafc;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .btn:hover:not(:disabled) { border-color: #38bdf8; }
+  .btn.aktivan {
+    background: #0284c7;
+    border-color: #0284c7;
+    font-weight: bold;
+  }
+  .btn.prognoza-aktivna {
+    background: #f59e0b;
+    border-color: #f59e0b;
+    color: #0f172a;
+    font-weight: bold;
+  }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .start-btn {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 6px;
+    border: none;
+    background: #10b981;
+    color: #064e3b;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .start-btn:hover:not(:disabled) { background: #34d399; }
+  .start-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  /* Poruka nakon utrke */
+  .rezultat-banner {
+    display: none;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  .rezultat-banner.tocno { border-color: #10b981; background: rgba(16, 185, 129, 0.1); }
+  .rezultat-banner.netocno { border-color: #f59e0b; background: rgba(245, 158, 11, 0.08); }
+  .rezultat-banner h3 { margin: 0 0 4px; font-size: 17px; color: #f8fafc; }
+  .rezultat-banner p { margin: 0; font-size: 14px; color: #cbd5e1; }
+
+  /* Mreža 2x2 za algoritme */
+  .mreza {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+  }
+  .kartica {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.2s;
+  }
+  .kartica.odabrana-prognoza { border-color: #f59e0b; }
+  .kartica.pobjednik { border-color: #10b981; }
+
+  .oznaka {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: #0f172a;
+    color: #38bdf8;
+    border: 1px solid #334155;
+    margin-bottom: 4px;
+  }
+  .kartica h2 { margin: 0; font-size: 18px; color: #f8fafc; }
+  .nadimak { font-size: 12px; color: #94a3b8; }
+
+  .status-red {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #cbd5e1;
+    background: #0f172a;
+    padding: 6px 10px;
+    border-radius: 6px;
+    border: 1px solid #334155;
+  }
+  .status-tekst { font-weight: bold; color: #38bdf8; }
+
+  /* Rang lista unutar kartice */
+  .rang-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 8px;
+  }
+  .red-kandidata {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 10px;
+    border-radius: 5px;
+    background: #1e293b;
+    border: 1px solid #334155;
+    font-size: 13px;
+    transition: transform 0.1s ease, border-color 0.1s ease, background 0.1s ease;
+  }
+  .red-kandidata.aktivni {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.18);
+    transform: translateX(4px);
+  }
+  .red-kandidata.gotovo {
+    border-color: rgba(16, 185, 129, 0.55);
+    background: rgba(16, 185, 129, 0.1);
+  }
+  .kandidat-lijevo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .pozicija {
+    width: 24px;
+    font-weight: bold;
+    color: #94a3b8;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+  .red-kandidata.aktivni .pozicija { color: #fbbf24; }
+  .red-kandidata.gotovo .pozicija { color: #34d399; }
+  .ime {
+    color: #f8fafc;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bodovi-kandidata {
+    font-weight: bold;
+    color: #38bdf8;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+    margin-left: 8px;
+  }
+  .red-kandidata.aktivni .bodovi-kandidata { color: #fbbf24; }
+  .red-kandidata.gotovo .bodovi-kandidata { color: #34d399; }
+
+  .kartica-gumbi {
+    display: flex;
+    gap: 8px;
+  }
+  .kartica-gumbi .btn { flex: 1; font-size: 13px; padding: 7px 10px; }
+
+  /* KONAČNI FOOTER */
+  .full-footer {
+    width: 100%;
+    background: linear-gradient(135deg, #172554 0%, #0f172a 100%);
+    border-top: 2px solid #0284c7;
+    margin-top: 40px;
+    padding: 20px 16px;
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+  }
+  .footer-unutarnji {
+    max-width: 1060px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .footer-podaci {
+    color: #e2e8f0;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .footer-podaci strong {
+    color: #ffffff;
+  }
+  .footer-loga {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .logo-kvadrat {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    overflow: hidden;
+    padding: 0;
+    box-sizing: border-box;
+    display: block;
+  }
+  .logo-kvadrat.bijela-podloga {
+    background: #ffffff;
+  }
+  .logo-kvadrat.tamna-podloga {
+    background: #0f172a;
+    border: 1px solid #38bdf8;
+  }
+  .logo-kvadrat img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<main class="glavni-sadrzaj">
+  <div class="nav-vrh">
+    <a class="natrag-btn" href="../index.html">← Povratak na početnu</a>
+  </div>
+
+  <h1>🏁 Utrka algoritama</h1>
+  <div class="prica">
+    🚨 <strong>Alarm u sustavu za upise!</strong> Netko je izmiješao rang-listu kandidata neposredno prije objave rezultata. Najbolji moraju završiti na <strong>1. mjestu</strong>! Odaberi stanje liste, <strong>prognoziraj pobjednika</strong> i pokreni utrku algoritama.
+  </div>
+
+  <div class="hud">
+    <div class="bodovi-grupa">
+      <div class="bedz">🏆 Bodovi: <strong id="bodoviPrikaz">0</strong></div>
+      <div class="bedz">🎯 Pogođene prognoze: <strong id="pogociPrikaz">0 / 0</strong></div>
+    </div>
+    <div class="gumbi-red">
+      <button class="btn aktivan" id="brzinaNormalno" onclick="postaviBrzinu(170, this)">🐢 Normalna brzina</button>
+      <button class="btn" id="brzinaBrzo" onclick="postaviBrzinu(60, this)">⚡ Brza utrka</button>
+    </div>
+  </div>
+
+  <div class="upravljanje">
+    <div>
+      <div class="korak-naslov">1. Odaberi početno stanje rang-liste</div>
+      <div class="gumbi-red" id="tipNizaGumbi">
+        <button class="btn aktivan" data-tip="random" onclick="odaberiTip('random', this)">🎲 Slučajni kaos</button>
+        <button class="btn" data-tip="sorted" onclick="odaberiTip('sorted', this)">📈 Već sortirana lista</button>
+        <button class="btn" data-tip="reversed" onclick="odaberiTip('reversed', this)">📉 Naopako (najgori na vrhu)</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="korak-naslov">2. Tko će najbrže složiti rang-listu? (Prognoza za +100 bodova)</div>
+      <div class="gumbi-red" id="prognozaGumbi">
+        <button class="btn" data-prog="bubble" onclick="odaberiPrognozu('bubble', this)">🫧 Bubble Sort</button>
+        <button class="btn" data-prog="quick" onclick="odaberiPrognozu('quick', this)">⚡ Quick Sort</button>
+        <button class="btn" data-prog="selection" onclick="odaberiPrognozu('selection', this)">🔎 Selection Sort</button>
+        <button class="btn" data-prog="insertion" onclick="odaberiPrognozu('insertion', this)">🃏 Insertion Sort</button>
+      </div>
+    </div>
+
+    <button class="start-btn" id="startAllBtn" onclick="pokreniUtrku()">🏁 Pokreni utrku!</button>
+  </div>
+
+  <div class="rezultat-banner" id="rezultatBanner">
+    <h3 id="rezultatNaslov"></h3>
+    <p id="rezultatOpis"></p>
+  </div>
+
+  <div class="mreza">
+    <!-- Bubble -->
+    <div class="kartica" id="kartica-bubble">
+      <div>
+        <span class="oznaka">O(n²)</span>
+        <h2>🫧 Bubble Sort</h2>
+        <div class="nadimak">Strategija: "Slabiji tonu prema dnu"</div>
+      </div>
+      <div class="status-red">
+        <span>Koraci: <strong id="koraci-bubble">0</strong></span>
+        <span class="status-tekst" id="status-bubble">Čeka start</span>
+      </div>
+      <div class="rang-lista" id="lista-bubble"></div>
+      <div class="kartica-gumbi">
+        <button class="btn" onclick="pokreniJedan('bubble')">▶ Testiraj samo ovaj</button>
+        <button class="btn" onclick="novaListaJedan('bubble')">↻ Nova lista</button>
+      </div>
+    </div>
+
+    <!-- Quick -->
+    <div class="kartica" id="kartica-quick">
+      <div>
+        <span class="oznaka">O(n log n)</span>
+        <h2>⚡ Quick Sort</h2>
+        <div class="nadimak">Strategija: "Podijeli pa vladaj"</div>
+      </div>
+      <div class="status-red">
+        <span>Koraci: <strong id="koraci-quick">0</strong></span>
+        <span class="status-tekst" id="status-quick">Čeka start</span>
+      </div>
+      <div class="rang-lista" id="lista-quick"></div>
+      <div class="kartica-gumbi">
+        <button class="btn" onclick="pokreniJedan('quick')">▶ Testiraj samo ovaj</button>
+        <button class="btn" onclick="novaListaJedan('quick')">↻ Nova lista</button>
+      </div>
+    </div>
+
+    <!-- Selection -->
+    <div class="kartica" id="kartica-selection">
+      <div>
+        <span class="oznaka">O(n²)</span>
+        <h2>🔎 Selection Sort</h2>
+        <div class="nadimak">Strategija: "Pronađi najboljeg za vrh"</div>
+      </div>
+      <div class="status-red">
+        <span>Koraci: <strong id="koraci-selection">0</strong></span>
+        <span class="status-tekst" id="status-selection">Čeka start</span>
+      </div>
+      <div class="rang-lista" id="lista-selection"></div>
+      <div class="kartica-gumbi">
+        <button class="btn" onclick="pokreniJedan('selection')">▶ Testiraj samo ovaj</button>
+        <button class="btn" onclick="novaListaJedan('selection')">↻ Nova lista</button>
+      </div>
+    </div>
+
+    <!-- Insertion -->
+    <div class="kartica" id="kartica-insertion">
+      <div>
+        <span class="oznaka">O(n) – O(n²)</span>
+        <h2>🃏 Insertion Sort</h2>
+        <div class="nadimak">Strategija: "Umetni na pravo mjesto"</div>
+      </div>
+      <div class="status-red">
+        <span>Koraci: <strong id="koraci-insertion">0</strong></span>
+        <span class="status-tekst" id="status-insertion">Čeka start</span>
+      </div>
+      <div class="rang-lista" id="lista-insertion"></div>
+      <div class="kartica-gumbi">
+        <button class="btn" onclick="pokreniJedan('insertion')">▶ Testiraj samo ovaj</button>
+        <button class="btn" onclick="novaListaJedan('insertion')">↻ Nova lista</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="full-footer">
+  <div class="footer-unutarnji">
+    <div class="footer-podaci">
+      <div><strong>Prirodoslovno-matematički fakultet Split</strong></div>
+      <div>Odjel za informatiku</div>
+      <div style="color: #93c5fd;">Ruđera Boškovića 33, 21000 Split</div>
+    </div>
+
+    <div class="footer-loga">
+      <div class="logo-kvadrat bijela-podloga">
+        <img src="../img/pmf_logo.jpg" alt="Logo fakulteta">
+      </div>
+      <div class="logo-kvadrat tamna-podloga">
+        <img src="../img/O_I_logo.png" alt="Logo odjela">
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const VELICINA_LISTE = 10;
+let brzinaMs = 170;
+let trenutniTip = "random";
+let odabranaPrognoza = null;
+let uTijeku = false;
+let prljavaStaza = false;
+let bodovi = 0;
+let odigraneUtrke = 0;
+let tocnePrognoze = 0;
+
+const BAZA_IMENA = [
+  "Ana K.", "Luka M.", "Mia P.", "Ivan B.", "Petra Š.",
+  "Marko V.", "Ema R.", "Filip T.", "Nika D.", "Jakov L.",
+  "Sara G.", "Roko Z.", "Lara H.", "Karlo J.", "Tea N.",
+  "Toni Č.", "Dora F.", "Bruno C.", "Elena P.", "David K."
+];
+
+const naziviAlgoritama = {
+  bubble: "Bubble Sort",
+  quick: "Quick Sort",
+  selection: "Selection Sort",
+  insertion: "Insertion Sort"
+};
+
+const staze = {
+  bubble:    { el: document.getElementById("lista-bubble"),    array: [], koraci: 0, gotov: false },
+  quick:     { el: document.getElementById("lista-quick"),     array: [], koraci: 0, gotov: false },
+  selection: { el: document.getElementById("lista-selection"), array: [], koraci: 0, gotov: false },
+  insertion: { el: document.getElementById("lista-insertion"), array: [], koraci: 0, gotov: false }
+};
+
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function postaviBrzinu(ms, gumb) {
+  brzinaMs = ms;
+  document.getElementById("brzinaNormalno").classList.remove("aktivan");
+  document.getElementById("brzinaBrzo").classList.remove("aktivan");
+  gumb.classList.add("aktivan");
+}
+
+function generirajKandidate(tip) {
+  const izmijesanaImena = [...BAZA_IMENA].sort(() => Math.random() - 0.5).slice(0, VELICINA_LISTE);
+  const kandidati = [];
+  const koristeniBodovi = new Set();
+
+  for (let i = 0; i < VELICINA_LISTE; i++) {
+    let b;
+    do {
+      b = Math.floor(Math.random() * 550) + 430;
+    } while (koristeniBodovi.has(b));
+    koristeniBodovi.add(b);
+    kandidati.push({ ime: izmijesanaImena[i], bodovi: b });
+  }
+
+  if (tip === "sorted") {
+    kandidati.sort((a, b) => b.bodovi - a.bodovi);
+  } else if (tip === "reversed") {
+    kandidati.sort((a, b) => a.bodovi - b.bodovi);
+  }
+  return kandidati;
+}
+
+function kopirajListu(lista) {
+  return lista.map(k => ({ ...k }));
+}
+
+function crtajListu(key, highlight = [], zavrseno = false) {
+  const staza = staze[key];
+  const arr = staza.array;
+  const medalje = ["🥇", "🥈", "🥉"];
+
+  staza.el.innerHTML = arr.map((kandidat, i) => {
+    const klasa = zavrseno
+      ? "red-kandidata gotovo"
+      : (highlight.includes(i) ? "red-kandidata aktivni" : "red-kandidata");
+    const oznakaPozicije = (zavrseno && i < 3) ? medalje[i] : `${i + 1}.`;
+
+    return `
+      <div class="${klasa}">
+        <div class="kandidat-lijevo">
+          <span class="pozicija">${oznakaPozicije}</span>
+          <span class="ime">${kandidat.ime}</span>
+        </div>
+        <span class="bodovi-kandidata">${kandidat.bodovi} bod.</span>
+      </div>
+    `;
+  }).join("");
+}
+
+function postaviListuZaSve(tip) {
+  const baza = generirajKandidate(tip);
+  prljavaStaza = false;
+  document.getElementById("rezultatBanner").style.display = "none";
+
+  for (const key in staze) {
+    staze[key].array = kopirajListu(baza);
+    staze[key].koraci = 0;
+    staze[key].gotov = false;
+    document.getElementById(`koraci-${key}`).textContent = "0";
+    const statusEl = document.getElementById(`status-${key}`);
+    statusEl.textContent = "Čeka start";
+    statusEl.style.color = "#38bdf8";
+    document.getElementById(`kartica-${key}`).classList.remove("pobjednik");
+    crtajListu(key);
+  }
+}
+
+function odaberiTip(tip, gumb) {
+  if (uTijeku) return;
+  trenutniTip = tip;
+  document.querySelectorAll("#tipNizaGumbi .btn").forEach(b => b.classList.remove("aktivan"));
+  gumb.classList.add("aktivan");
+  postaviListuZaSve(tip);
+}
+
+function odaberiPrognozu(algo, gumb) {
+  if (uTijeku) return;
+  odabranaPrognoza = algo;
+  document.querySelectorAll("#prognozaGumbi .btn").forEach(b => b.classList.remove("prognoza-aktivna"));
+  gumb.classList.add("prognoza-aktivna");
+
+  for (const key in staze) {
+    document.getElementById(`kartica-${key}`).classList.toggle("odabrana-prognoza", key === algo);
+  }
+}
+
+function zabiljeziKorak(key, highlight) {
+  staze[key].koraci++;
+  document.getElementById(`koraci-${key}`).textContent = staze[key].koraci;
+  crtajListu(key, highlight, false);
+}
+
+async function bubbleSort(key) {
+  const arr = staze[key].array;
+  const t0 = performance.now();
+  for (let i = 0; i < arr.length - 1; i++) {
+    for (let j = 0; j < arr.length - i - 1; j++) {
+      if (arr[j].bodovi < arr[j + 1].bodovi) {
+        [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+      }
+      zabiljeziKorak(key, [j, j + 1]);
+      await sleep(brzinaMs);
+    }
+  }
+  return (performance.now() - t0) / 1000;
+}
+
+async function selectionSort(key) {
+  const arr = staze[key].array;
+  const t0 = performance.now();
+  for (let i = 0; i < arr.length - 1; i++) {
+    let maxIdx = i;
+    for (let j = i + 1; j < arr.length; j++) {
+      if (arr[j].bodovi > arr[maxIdx].bodovi) maxIdx = j;
+      zabiljeziKorak(key, [i, j, maxIdx]);
+      await sleep(brzinaMs);
+    }
+    if (maxIdx !== i) {
+      [arr[i], arr[maxIdx]] = [arr[maxIdx], arr[i]];
+      zabiljeziKorak(key, [i, maxIdx]);
+      await sleep(brzinaMs);
+    }
+  }
+  return (performance.now() - t0) / 1000;
+}
+
+async function insertionSort(key) {
+  const arr = staze[key].array;
+  const t0 = performance.now();
+  for (let i = 1; i < arr.length; i++) {
+    let j = i;
+    zabiljeziKorak(key, [j]);
+    await sleep(brzinaMs);
+    while (j > 0 && arr[j - 1].bodovi < arr[j].bodovi) {
+      [arr[j - 1], arr[j]] = [arr[j], arr[j - 1]];
+      zabiljeziKorak(key, [j - 1, j]);
+      await sleep(brzinaMs);
+      j--;
+    }
+  }
+  return (performance.now() - t0) / 1000;
+}
+
+async function quickSort(key) {
+  const arr = staze[key].array;
+  const t0 = performance.now();
+  await quickSortRekurzivno(key, arr, 0, arr.length - 1);
+  return (performance.now() - t0) / 1000;
+}
+
+async function quickSortRekurzivno(key, arr, start, end) {
+  if (start >= end) return;
+  const idx = await particija(key, arr, start, end);
+  await quickSortRekurzivno(key, arr, start, idx - 1);
+  await quickSortRekurzivno(key, arr, idx + 1, end);
+}
+
+async function particija(key, arr, start, end) {
+  const mid = Math.floor((start + end) / 2);
+  [arr[mid], arr[end]] = [arr[end], arr[mid]];
+  const pivot = arr[end];
+  let i = start - 1;
+
+  for (let j = start; j < end; j++) {
+    if (arr[j].bodovi > pivot.bodovi) {
+      i++;
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    zabiljeziKorak(key, [i, j, end]);
+    await sleep(brzinaMs);
+  }
+  [arr[i + 1], arr[end]] = [arr[end], arr[i + 1]];
+  zabiljeziKorak(key, [i + 1, end]);
+  await sleep(brzinaMs);
+  return i + 1;
+}
+
+function pokreniAlgoritam(key) {
+  if (key === "bubble") return bubbleSort(key);
+  if (key === "quick") return quickSort(key);
+  if (key === "selection") return selectionSort(key);
+  return insertionSort(key);
+}
+
+function postaviZakljucano(zakljucaj) {
+  uTijeku = zakljucaj;
+  document.getElementById("startAllBtn").disabled = zakljucaj;
+  document.querySelectorAll("#tipNizaGumbi .btn, #prognozaGumbi .btn, .kartica-gumbi .btn").forEach(b => {
+    b.disabled = zakljucaj;
+  });
+}
+
+function objasnjenjePobjede(tip, pobjednik) {
+  if (tip === "sorted" && pobjednik === "insertion") {
+    return "Insertion Sort samo provjeri susjede iznad sebe i vidi da je rang-lista već posložena — zato u O(n) vremenu pobjeđuje čak i Quick Sort!";
+  }
+  if (pobjednik === "quick") {
+    return "Quick Sort dijeli listu na gornji i donji dom pomoću pivota ('podijeli pa vladaj'), pa kandidate puno brže dovodi na pravo mjesto od O(n²) algoritama.";
+  }
+  return "Ovisno o početnom neredu na rang-listi, svaki algoritam radi drukčiji broj usporedbi — isprobaj i preostale scenarije!";
+}
+
+async function pokreniUtrku() {
+  if (uTijeku) return;
+  if (prljavaStaza) postaviListuZaSve(trenutniTip);
+
+  prljavaStaza = true;
+  postaviZakljucano(true);
+  document.getElementById("rezultatBanner").style.display = "none";
+
+  const poredak = [];
+  const medalje = ["🥇 1. mjesto", "🥈 2. mjesto", "🥉 3. mjesto", "4. mjesto"];
+
+  const zadaci = Object.keys(staze).map(async (key) => {
+    staze[key].koraci = 0;
+    document.getElementById(`koraci-${key}`).textContent = "0";
+    const statusEl = document.getElementById(`status-${key}`);
+    statusEl.textContent = "Sortira...";
+    statusEl.style.color = "#f59e0b";
+
+    const trajanje = await pokreniAlgoritam(key);
+    staze[key].gotov = true;
+    poredak.push({ key, trajanje, koraci: staze[key].koraci });
+    const mjesto = poredak.length - 1;
+
+    crtajListu(key, [], true);
+    statusEl.textContent = `${medalje[mjesto]} (${trajanje.toFixed(2)} s)`;
+    statusEl.style.color = mjesto === 0 ? "#10b981" : "#cbd5e1";
+
+    if (mjesto === 0) {
+      document.getElementById(`kartica-${key}`).classList.add("pobjednik");
+    }
+  });
+
+  await Promise.all(zadaci);
+  postaviZakljucano(false);
+
+  const pobjednik = poredak[0].key;
+  const banner = document.getElementById("rezultatBanner");
+  const naslov = document.getElementById("rezultatNaslov");
+  const opis = document.getElementById("rezultatOpis");
+
+  banner.classList.remove("tocno", "netocno");
+  if (odabranaPrognoza) {
+    odigraneUtrke++;
+    if (odabranaPrognoza === pobjednik) {
+      tocnePrognoze++;
+      bodovi += 100;
+      banner.classList.add("tocno");
+      naslov.textContent = `🎉 Bravo! Pogodio/la si pobjednika (${naziviAlgoritama[pobjednik]})! +100 bodova`;
+    } else {
+      banner.classList.add("netocno");
+      naslov.textContent = `🏁 Pobjednik je ${naziviAlgoritama[pobjednik]} (tvoj tip: ${naziviAlgoritama[odabranaPrognoza]})`;
+    }
+  } else {
+    banner.classList.add("tocno");
+    naslov.textContent = `🏁 Utrka gotova! Najbrži je bio ${naziviAlgoritama[pobjednik]}.`;
+  }
+
+  opis.textContent = objasnjenjePobjede(trenutniTip, pobjednik);
+  banner.style.display = "block";
+
+  document.getElementById("bodoviPrikaz").textContent = bodovi;
+  document.getElementById("pogociPrikaz").textContent = `${tocnePrognoze} / ${odigraneUtrke}`;
+}
+
+async function pokreniJedan(key) {
+  if (uTijeku) return;
+  if (staze[key].gotov) novaListaJedan(key);
+
+  prljavaStaza = true;
+  postaviZakljucano(true);
+  staze[key].koraci = 0;
+  document.getElementById(`koraci-${key}`).textContent = "0";
+  const statusEl = document.getElementById(`status-${key}`);
+  statusEl.textContent = "Sortira...";
+  statusEl.style.color = "#f59e0b";
+
+  const trajanje = await pokreniAlgoritam(key);
+  staze[key].gotov = true;
+  crtajListu(key, [], true);
+  statusEl.textContent = `Gotovo (${trajanje.toFixed(2)} s)`;
+  statusEl.style.color = "#10b981";
+  postaviZakljucano(false);
+}
+
+function novaListaJedan(key) {
+  if (uTijeku) return;
+  staze[key].array = generirajKandidate(trenutniTip);
+  staze[key].koraci = 0;
+  staze[key].gotov = false;
+  document.getElementById(`koraci-${key}`).textContent = "0";
+  const statusEl = document.getElementById(`status-${key}`);
+  statusEl.textContent = "Čeka start";
+  statusEl.style.color = "#38bdf8";
+  document.getElementById(`kartica-${key}`).classList.remove("pobjednik");
+  crtajListu(key);
+}
+
+postaviListuZaSve("random");
+</script>
+</body>
+</html>

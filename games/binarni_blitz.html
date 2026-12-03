@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ Binarni Blitz | Odjel za informatiku</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: system-ui, sans-serif;
+    background: radial-gradient(circle at 70% 0%, rgba(56, 189, 248, 0.08), transparent 50%), #0f172a;
+    background-attachment: fixed;
+    color: #f8fafc;
+  }
+
+  .glavni-sadrzaj {
+    flex: 1;
+    width: 100%;
+    max-width: 960px;
+    margin: 20px auto;
+    padding: 0 16px;
+    box-sizing: border-box;
+  }
+
+  .nav-vrh {
+    margin-bottom: 14px;
+    font-family: system-ui, sans-serif;
+  }
+  .natrag-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    background: #1e293b;
+    color: #38bdf8;
+    border: 1px solid #334155;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .natrag-btn:hover {
+    background: #334155;
+    color: #ffffff;
+  }
+
+  h1 { color: #38bdf8; margin: 0 0 8px; }
+  .prica {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-left: 4px solid #38bdf8;
+    border-radius: 8px;
+    padding: 14px 16px;
+    color: #cbd5e1;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    font-size: 15px;
+  }
+
+  /* Modovi i HUD */
+  .gornja-traka {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .modovi { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mod-btn {
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid #475569;
+    background: #1e293b;
+    color: #f8fafc;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .mod-btn:hover { border-color: #38bdf8; }
+  .mod-btn.aktivan { background: #0284c7; border-color: #0284c7; font-weight: bold; }
+
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .bedz {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .bedz span { font-size: 12px; color: #94a3b8; }
+  .bedz strong { font-size: 20px; color: #38bdf8; font-variant-numeric: tabular-nums; }
+  .bedz.kriticno { border-color: #ef4444; background: rgba(239, 68, 68, 0.12); }
+  .bedz.kriticno strong { color: #f87171; }
+  .bedz.rekord strong { color: #fbbf24; }
+
+  /* Glavna ploča igre */
+  .arena {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .arena.pogodak {
+    border-color: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
+  }
+
+  .meta-sekcija {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 16px 20px;
+  }
+  .meta-lijevo { display: flex; flex-direction: column; gap: 4px; }
+  .oznaka {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: #1e293b;
+    color: #38bdf8;
+    border: 1px solid #334155;
+    align-self: flex-start;
+  }
+  .meta-broj {
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1.05;
+    color: #f8fafc;
+    font-variant-numeric: tabular-nums;
+  }
+  .meta-broj small {
+    font-size: 16px;
+    font-weight: normal;
+    color: #94a3b8;
+  }
+
+  .trenutni-okvir {
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .trenutni-zbroj {
+    font-size: 28px;
+    font-weight: 700;
+    color: #cbd5e1;
+    font-variant-numeric: tabular-nums;
+  }
+  .trenutni-binarni {
+    font-family: monospace;
+    font-size: 15px;
+    color: #38bdf8;
+    letter-spacing: 1px;
+  }
+
+  /* 8 bitova */
+  .bitovi-mreza {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 680px) {
+    .bitovi-mreza {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .meta-broj { font-size: 40px; }
+  }
+
+  .bit-btn {
+    background: #0f172a;
+    border: 2px solid #334155;
+    border-radius: 10px;
+    padding: 12px 6px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: #94a3b8;
+    transition: transform 0.08s, border-color 0.15s, background 0.15s;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .bit-btn:hover:not(:disabled) { border-color: #38bdf8; }
+  .bit-btn:active:not(:disabled) { transform: scale(0.96); }
+  .bit-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  .bit-tezina {
+    font-size: 13px;
+    font-weight: 700;
+    color: #94a3b8;
+  }
+  .bit-stanje {
+    font-family: monospace;
+    font-size: 28px;
+    font-weight: 800;
+    color: #475569;
+    line-height: 1;
+  }
+  .bit-potencija {
+    font-size: 11px;
+    color: #64748b;
+  }
+
+  .bit-btn.aktivan {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: #10b981;
+    box-shadow: 0 0 14px rgba(16, 185, 129, 0.2);
+  }
+  .bit-btn.aktivan .bit-tezina { color: #a7f3d0; }
+  .bit-btn.aktivan .bit-stanje { color: #34d399; }
+  .bit-btn.aktivan .bit-potencija { color: #6ee7b7; }
+
+  .jednadzba-traka {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: monospace;
+    font-size: 14px;
+    color: #cbd5e1;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Kontrole ispod bitova */
+  .akcije-red {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .gumbi-grupa { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .btn-primarni {
+    padding: 11px 18px;
+    border-radius: 6px;
+    border: none;
+    background: #10b981;
+    color: #064e3b;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .btn-primarni:hover { background: #34d399; }
+
+  .btn-sekundarni {
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .btn-sekundarni:hover:not(:disabled) { border-color: #38bdf8; }
+  .btn-sekundarni:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-sekundarni.ukljucen {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.15);
+    color: #fbbf24;
+    font-weight: bold;
+  }
+
+  /* Završni ekran / Start ekran */
+  .overlay-kartica {
+    background: #0f172a;
+    border: 2px solid #38bdf8;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .overlay-kartica h2 { margin: 0; color: #38bdf8; font-size: 22px; }
+  .overlay-kartica p { margin: 0; color: #cbd5e1; font-size: 14px; line-height: 1.5; max-width: 560px; }
+  .titula {
+    font-size: 16px;
+    font-weight: bold;
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    padding: 6px 14px;
+    border-radius: 99px;
+  }
+
+  .skriveno { display: none !important; }
+  .savjet-tipkovnica {
+    font-size: 12px;
+    color: #64748b;
+    text-align: center;
+    margin-top: 12px;
+  }
+
+  /* KONAČNI FOOTER */
+  .full-footer {
+    width: 100%;
+    background: linear-gradient(135deg, #172554 0%, #0f172a 100%);
+    border-top: 2px solid #0284c7;
+    margin-top: 40px;
+    padding: 20px 16px;
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+  }
+  .footer-unutarnji {
+    max-width: 1060px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .footer-podaci {
+    color: #e2e8f0;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .footer-podaci strong {
+    color: #ffffff;
+  }
+  .footer-loga {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .logo-kvadrat {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    overflow: hidden;
+    padding: 0;
+    box-sizing: border-box;
+    display: block;
+  }
+  .logo-kvadrat.bijela-podloga {
+    background: #ffffff;
+  }
+  .logo-kvadrat.tamna-podloga {
+    background: #0f172a;
+    border: 1px solid #38bdf8;
+  }
+  .logo-kvadrat img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<main class="glavni-sadrzaj">
+  <div class="nav-vrh">
+    <a class="natrag-btn" href="../index.html">← Povratak na početnu</a>
+  </div>
+
+  <h1>⚡ Binarni Blitz</h1>
+  <div class="prica">
+    💻 <strong>Računalo razumije samo nule i jedinice!</strong> Upali prave prekidače (bitove) da zbroj njihovih težina pogodi zadani broj. U <strong>Blitz</strong> modu imaš 45 sekundi — svaki točan bajt dodaje vrijeme na sat!
+  </div>
+
+  <div class="gornja-traka">
+    <div class="modovi">
+      <button class="mod-btn aktivan" id="modBlitzBtn" onclick="postaviMod('blitz')">⚡ Blitz Arkada (45s)</button>
+      <button class="mod-btn" id="modTreningBtn" onclick="postaviMod('trening')">🎓 Trening bez sata</button>
+    </div>
+    <div class="gumbi-grupa">
+      <button class="btn-sekundarni" id="proBtn" onclick="prebaciProMod()">🙈 Sakrij zbroj (×1.5 bod.)</button>
+    </div>
+  </div>
+
+  <div class="hud">
+    <div class="bedz" id="vrijemeBedz">
+      <span>⏱️ Preostalo vrijeme</span>
+      <strong id="vrijemePrikaz">45.0 s</strong>
+    </div>
+    <div class="bedz">
+      <span>🏆 Bodovi</span>
+      <strong id="bodoviPrikaz">0</strong>
+    </div>
+    <div class="bedz">
+      <span>🔥 Niz / Riješeno</span>
+      <strong id="nizPrikaz">0× (0)</strong>
+    </div>
+    <div class="bedz rekord">
+      <span>👑 Rekord uređaja</span>
+      <strong id="rekordPrikaz">0</strong>
+    </div>
+  </div>
+
+  <div class="arena" id="arena">
+    <!-- Start / Kraj overlay u Blitz modu -->
+    <div class="overlay-kartica" id="overlayKartica">
+      <h2 id="overlayNaslov">Spreman za binarni izazov?</h2>
+      <div class="titula skriveno" id="overlayTitula"></div>
+      <p id="overlayOpis">
+        Tapni bitove (128, 64, 32, 16, 8, 4, 2, 1) kako bi složio traženi broj. Prva 3 broja su mala (1–15), a zatim postaju veća. Svaki pogodak donosi bonus sekunde!
+      </p>
+      <button class="btn-primarni" id="startBlitzBtn" onclick="pokreniBlitz()">⚡ Kreni u Blitz (45s)</button>
+    </div>
+
+    <!-- Aktivna igra -->
+    <div id="igraKontejner" class="skriveno" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="meta-sekcija">
+        <div class="meta-lijevo">
+          <span class="oznaka" id="razinaOznaka">RAZINA 1 • 4 BITA (1–15)</span>
+          <div class="meta-broj"><span id="metaBroj">0</span> <small>₁₀</small></div>
+        </div>
+        <div class="trenutni-okvir">
+          <span style="font-size:12px; color:#94a3b8;" id="zbrojNaslov">Trenutni zbroj</span>
+          <div class="trenutni-zbroj" id="trenutniZbroj">0</div>
+          <div class="trenutni-binarni" id="trenutniBinarni">00000000₂</div>
+        </div>
+      </div>
+
+      <div class="bitovi-mreza" id="bitoviMreza"></div>
+
+      <div class="jednadzba-traka">
+        <span id="jednadzbaTekst">Klikni bitove iznad da započneš...</span>
+        <span id="statusPoruka" style="font-weight:bold;"></span>
+      </div>
+
+      <div class="akcije-red">
+        <div class="gumbi-grupa">
+          <button class="btn-sekundarni" onclick="resetirajBitove()">↺ Resetiraj bitove</button>
+          <button class="btn-sekundarni" id="preskociBtn" onclick="preskociBroj()">⏭️ Preskoči (-4s)</button>
+        </div>
+        <div class="gumbi-grupa" id="treningRaspon" style="display:none;">
+          <button class="btn-sekundarni" onclick="postaviTreningBite(4, this)">4 bita</button>
+          <button class="btn-sekundarni" onclick="postaviTreningBite(6, this)">6 bitova</button>
+          <button class="btn-sekundarni ukljucen" onclick="postaviTreningBite(8, this)">8 bitova</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="savjet-tipkovnica">
+    Savjet za tipkovnicu: tipke <strong>1–8</strong> prebacuju bitove s lijeva na desno, a <strong>Space</strong> resetira bitove.
+  </div>
+</main>
+
+<footer class="full-footer">
+  <div class="footer-unutarnji">
+    <div class="footer-podaci">
+      <div><strong>Prirodoslovno-matematički fakultet Split</strong></div>
+      <div>Odjel za informatiku</div>
+      <div style="color: #93c5fd;">Ruđera Boškovića 33, 21000 Split</div>
+    </div>
+
+    <div class="footer-loga">
+      <div class="logo-kvadrat bijela-podloga">
+        <img src="../img/pmf_logo.jpg" alt="Logo fakulteta">
+      </div>
+      <div class="logo-kvadrat tamna-podloga">
+        <img src="../img/O_I_logo.png" alt="Logo odjela">
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const TEZINE = [128, 64, 32, 16, 8, 4, 2, 1];
+const POTENCIJE = ["2⁷", "2⁶", "2⁵", "2⁴", "2³", "2²", "2¹", "2⁰"];
+
+let mod = "blitz";
+let proMod = false;
+let treningBiti = 8;
+
+let bitovi = [0, 0, 0, 0, 0, 0, 0, 0];
+let meta = 0;
+let prethodnaMeta = -1;
+let poteziZaBroj = 0;
+
+let igraUTijeku = false;
+let zakljucanPrijelaz = false;
+let preostaloMs = 45000;
+let zadnjiTick = 0;
+let timerId = null;
+
+let bodovi = 0;
+let rijeseno = 0;
+let niz = 0;
+let najboljiNiz = 0;
+let rekord = ucitajRekord();
+
+function ucitajRekord() {
+  try {
+    return Number(localStorage.getItem("binarniBlitzRekord")) || 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function spremiRekord(novi) {
+  try {
+    localStorage.setItem("binarniBlitzRekord", String(novi));
+  } catch (e) {}
+}
+
+function izgradiBitove() {
+  const mreza = document.getElementById("bitoviMreza");
+  mreza.innerHTML = TEZINE.map((tezina, idx) => `
+    <button class="bit-btn" id="bit-${idx}" onclick="prebaciBit(${idx})">
+      <span class="bit-tezina">${tezina}</span>
+      <span class="bit-stanje" id="bit-stanje-${idx}">0</span>
+      <span class="bit-potencija">${POTENCIJE[idx]}</span>
+    </button>
+  `).join("");
+}
+
+function izracunajZbroj() {
+  return bitovi.reduce((suma, b, i) => suma + (b ? TEZINE[i] : 0), 0);
+}
+
+function brojJedinica(n) {
+  let c = 0;
+  while (n > 0) {
+    c += n & 1;
+    n >>= 1;
+  }
+  return c;
+}
+
+function osvjeziBitoveUI() {
+  const zbroj = izracunajZbroj();
+  const aktivniPribrojnici = [];
+
+  for (let i = 0; i < 8; i++) {
+    const btn = document.getElementById(`bit-${i}`);
+    const stanjeEl = document.getElementById(`bit-stanje-${i}`);
+    btn.classList.toggle("aktivan", bitovi[i] === 1);
+    stanjeEl.textContent = bitovi[i];
+    if (bitovi[i] === 1) aktivniPribrojnici.push(TEZINE[i]);
+  }
+
+  document.getElementById("trenutniBinarni").textContent = bitovi.join("") + "₂";
+
+  if (proMod && mod === "blitz") {
+    document.getElementById("zbrojNaslov").textContent = "Pro mod (zbroj skriven)";
+    document.getElementById("trenutniZbroj").textContent = "???";
+    document.getElementById("jednadzbaTekst").textContent =
+      aktivniPribrojnici.length ? `${bitovi.join("")}₂ (računaj u glavi!)` : "Klikni bitove iznad...";
+  } else {
+    document.getElementById("zbrojNaslov").textContent = "Trenutni zbroj";
+    document.getElementById("trenutniZbroj").textContent = zbroj;
+    document.getElementById("jednadzbaTekst").textContent =
+      aktivniPribrojnici.length ? `${aktivniPribrojnici.join(" + ")} = ${zbroj}` : "0 (svi bitovi ugašeni)";
+  }
+}
+
+function generirajMetu() {
+  let min = 1, max = 255, oznaka = "8 BITA (1–255)";
+
+  if (mod === "blitz") {
+    if (rijeseno < 3) {
+      min = 1; max = 15; oznaka = "ZAGRIJAVANJE • 4 BITA (1–15)";
+    } else if (rijeseno < 7) {
+      min = 16; max = 63; oznaka = "UBRZANJE • 6 BITOVA (16–63)";
+    } else {
+      min = 32; max = 255; oznaka = "PUNI BAJT • 8 BITOVA (32–255)";
+    }
+  } else {
+    if (treningBiti === 4) { min = 1; max = 15; oznaka = "TRENING • 4 BITA (1–15)"; }
+    else if (treningBiti === 6) { min = 1; max = 63; oznaka = "TRENING • 6 BITOVA (1–63)"; }
+    else { min = 1; max = 255; oznaka = "TRENING • 8 BITOVA (1–255)"; }
+  }
+
+  let kandidat;
+  do {
+    kandidat = Math.floor(Math.random() * (max - min + 1)) + min;
+  } while (kandidat === prethodnaMeta);
+
+  prethodnaMeta = kandidat;
+  meta = kandidat;
+  poteziZaBroj = 0;
+  bitovi = [0, 0, 0, 0, 0, 0, 0, 0];
+
+  document.getElementById("metaBroj").textContent = meta;
+  document.getElementById("razinaOznaka").textContent = oznaka;
+  document.getElementById("statusPoruka").textContent = "";
+  osvjeziBitoveUI();
+}
+
+function prebaciBit(idx) {
+  if (zakljucanPrijelaz) return;
+  if (mod === "blitz" && !igraUTijeku) return;
+
+  bitovi[idx] = bitovi[idx] ? 0 : 1;
+  poteziZaBroj++;
+  osvjeziBitoveUI();
+
+  if (izracunajZbroj() === meta) {
+    obradiPogodak();
+  }
+}
+
+function resetirajBitove() {
+  if (zakljucanPrijelaz) return;
+  bitovi = [0, 0, 0, 0, 0, 0, 0, 0];
+  osvjeziBitoveUI();
+}
+
+function preskociBroj() {
+  if (zakljucanPrijelaz) return;
+  if (mod === "blitz") {
+    if (!igraUTijeku) return;
+    niz = 0;
+    preostaloMs = Math.max(0, preostaloMs - 4000);
+    osvjeziHUD();
+  }
+  generirajMetu();
+}
+
+function obradiPogodak() {
+  zakljucanPrijelaz = true;
+  rijeseno++;
+  niz++;
+  if (niz > najboljiNiz) najboljiNiz = niz;
+
+  const cisto = poteziZaBroj === brojJedinica(meta);
+  const arena = document.getElementById("arena");
+  const statusEl = document.getElementById("statusPoruka");
+  arena.classList.add("pogodak");
+
+  if (mod === "blitz") {
+    const bazni = meta >= 64 ? 140 : (meta >= 16 ? 110 : 80);
+    const nizBonus = Math.min(niz - 1, 6) * 20;
+    const cistoBonus = cisto ? 30 : 0;
+    const množitelj = proMod ? 1.5 : 1;
+    const zarada = Math.round((bazni + nizBonus + cistoBonus) * množitelj);
+    bodovi += zarada;
+
+    const dodanoSec = rijeseno <= 5 ? 3000 : 2000;
+    preostaloMs = Math.min(60000, preostaloMs + dodanoSec);
+
+    if (bodovi > rekord) {
+      rekord = bodovi;
+      spremiRekord(rekord);
+    }
+
+    statusEl.style.color = "#34d399";
+    statusEl.textContent = `✓ +${zarada} bod. (+${dodanoSec / 1000}s)${cisto ? " ⚡ Čisto!" : ""}`;
+  } else {
+    statusEl.style.color = "#34d399";
+    statusEl.textContent = `✓ Točno! ${meta}₁₀ = ${bitovi.join("")}₂`;
+  }
+
+  osvjeziHUD();
+
+  setTimeout(() => {
+    arena.classList.remove("pogodak");
+    zakljucanPrijelaz = false;
+    if (mod === "trening" || igraUTijeku) {
+      generirajMetu();
+    }
+  }, 320);
+}
+
+function osvjeziHUD() {
+  document.getElementById("bodoviPrikaz").textContent = bodovi;
+  document.getElementById("nizPrikaz").textContent = `${niz}× (${rijeseno})`;
+  document.getElementById("rekordPrikaz").textContent = rekord;
+
+  const vrijemeBedz = document.getElementById("vrijemeBedz");
+  const vrijemeEl = document.getElementById("vrijemePrikaz");
+
+  if (mod === "trening") {
+    vrijemeEl.textContent = "∞ (Trening)";
+    vrijemeBedz.classList.remove("kriticno");
+  } else {
+    const sekunde = (preostaloMs / 1000).toFixed(1);
+    vrijemeEl.textContent = `${sekunde} s`;
+    vrijemeBedz.classList.toggle("kriticno", igraUTijeku && preostaloMs <= 10000);
+  }
+}
+
+function pokreniBlitz() {
+  clearInterval(timerId);
+  mod = "blitz";
+  igraUTijeku = true;
+  zakljucanPrijelaz = false;
+  preostaloMs = 45000;
+  bodovi = 0;
+  rijeseno = 0;
+  niz = 0;
+  najboljiNiz = 0;
+
+  document.getElementById("overlayKartica").classList.add("skriveno");
+  document.getElementById("igraKontejner").classList.remove("skriveno");
+  document.getElementById("preskociBtn").textContent = "⏭️ Preskoči (-4s)";
+  document.getElementById("treningRaspon").style.display = "none";
+
+  generirajMetu();
+  osvjeziHUD();
+
+  zadnjiTick = performance.now();
+  timerId = setInterval(() => {
+    const sada = performance.now();
+    const delta = sada - zadnjiTick;
+    zadnjiTick = sada;
+    preostaloMs = Math.max(0, preostaloMs - delta);
+    osvjeziHUD();
+
+    if (preostaloMs <= 0) {
+      zavrsiBlitz();
+    }
+  }, 100);
+}
+
+function dohvatiTitulu(rezultat) {
+  if (rezultat >= 2500) return "🚀 Kvantni procesor";
+  if (rezultat >= 1400) return "⚡ Majstor bajtova";
+  if (rezultat >= 600) return "💻 Brzi dekoder";
+  return "🌱 Bit istraživač";
+}
+
+function zavrsiBlitz() {
+  clearInterval(timerId);
+  igraUTijeku = false;
+  zakljucanPrijelaz = false;
+
+  document.getElementById("igraKontejner").classList.add("skriveno");
+  const overlay = document.getElementById("overlayKartica");
+  overlay.classList.remove("skriveno");
+
+  const titula = document.getElementById("overlayTitula");
+  titula.textContent = dohvatiTitulu(bodovi);
+  titula.classList.remove("skriveno");
+
+  document.getElementById("overlayNaslov").textContent = `⏱️ Vrijeme isteklo! Osvojeno: ${bodovi} bodova`;
+  document.getElementById("overlayOpis").textContent =
+    `Točno si pretvorio/la ${rijeseno} ${rijeseno === 1 ? "broj" : "brojeva"} uz najdulji niz od ${najboljiNiz}×. ${bodovi > 0 && bodovi === rekord ? "🏆 Novi rekord na ovom uređaju!" : "Probaj srušiti rekord!"}`;
+  document.getElementById("startBlitzBtn").textContent = "🔄 Igraj ponovo (45s)";
+  osvjeziHUD();
+}
+
+function postaviMod(noviMod) {
+  clearInterval(timerId);
+  igraUTijeku = false;
+  zakljucanPrijelaz = false;
+  mod = noviMod;
+
+  document.getElementById("modBlitzBtn").classList.toggle("aktivan", mod === "blitz");
+  document.getElementById("modTreningBtn").classList.toggle("aktivan", mod === "trening");
+
+  if (mod === "trening") {
+    bodovi = 0;
+    rijeseno = 0;
+    niz = 0;
+    document.getElementById("overlayKartica").classList.add("skriveno");
+    document.getElementById("igraKontejner").classList.remove("skriveno");
+    document.getElementById("preskociBtn").textContent = "⏭️ Sljedeći broj";
+    document.getElementById("treningRaspon").style.display = "flex";
+    generirajMetu();
+  } else {
+    preostaloMs = 45000;
+    document.getElementById("igraKontejner").classList.add("skriveno");
+    document.getElementById("overlayKartica").classList.remove("skriveno");
+    document.getElementById("overlayTitula").classList.add("skriveno");
+    document.getElementById("overlayNaslov").textContent = "Spreman za binarni izazov?";
+    document.getElementById("overlayOpis").textContent =
+      "Tapni bitove (128, 64, 32, 16, 8, 4, 2, 1) kako bi složio traženi broj. Prva 3 broja su mala (1–15), a zatim postaju veća. Svaki pogodak donosi bonus sekunde!";
+    document.getElementById("startBlitzBtn").textContent = "⚡ Kreni u Blitz (45s)";
+  }
+  osvjeziHUD();
+}
+
+function prebaciProMod() {
+  proMod = !proMod;
+  document.getElementById("proBtn").classList.toggle("ukljucen", proMod);
+  osvjeziBitoveUI();
+}
+
+function postaviTreningBite(brojBita, kliknutiBtn) {
+  treningBiti = brojBita;
+  document.querySelectorAll("#treningRaspon .btn-sekundarni").forEach(b => b.classList.remove("ukljucen"));
+  kliknutiBtn.classList.add("ukljucen");
+  generirajMetu();
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key >= "1" && e.key <= "8") {
+    prebaciBit(Number(e.key) - 1);
+  } else if (e.code === "Space" && (igraUTijeku || mod === "trening")) {
+    e.preventDefault();
+    resetirajBitove();
+  }
+});
+
+izgradiBitove();
+osvjeziHUD();
+</script>
+</body>
+</html>

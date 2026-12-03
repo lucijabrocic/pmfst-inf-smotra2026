@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💬 Pogodi što AI misli | Odjel za informatiku</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: system-ui, sans-serif;
+    background: radial-gradient(circle at 70% 0%, rgba(56, 189, 248, 0.08), transparent 50%), #0f172a;
+    background-attachment: fixed;
+    color: #f8fafc;
+  }
+
+  .glavni-sadrzaj {
+    flex: 1;
+    width: 100%;
+    max-width: 1060px;
+    margin: 20px auto;
+    padding: 0 16px;
+    box-sizing: border-box;
+  }
+
+  .nav-vrh {
+    margin-bottom: 14px;
+    font-family: system-ui, sans-serif;
+  }
+  .natrag-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    background: #1e293b;
+    color: #38bdf8;
+    border: 1px solid #334155;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .natrag-btn:hover {
+    background: #334155;
+    color: #ffffff;
+  }
+
+  h1 { color: #38bdf8; margin: 0 0 8px; }
+  .prica {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-left: 4px solid #38bdf8;
+    border-radius: 8px;
+    padding: 14px 16px;
+    color: #cbd5e1;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    font-size: 15px;
+  }
+
+  /* Modovi i statistika modela */
+  .gornja-traka {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .modovi { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mod-btn {
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid #475569;
+    background: #1e293b;
+    color: #f8fafc;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .mod-btn:hover { border-color: #38bdf8; }
+  .mod-btn.aktivan { background: #0284c7; border-color: #0284c7; font-weight: bold; }
+
+  .hud { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bedz {
+    background: #1e293b;
+    border: 1px solid #334155;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #cbd5e1;
+  }
+  .bedz strong { color: #38bdf8; }
+
+  /* Kartice */
+  .kartica {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .oznaka {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: #0f172a;
+    color: #38bdf8;
+    border: 1px solid #334155;
+    align-self: flex-start;
+  }
+
+  /* Kviz sekcija */
+  .kviz-vrh {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .kviz-napredak { font-size: 13px; color: #94a3b8; font-weight: bold; }
+
+  .poruka-okvir {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 18px;
+    font-size: 20px;
+    line-height: 1.5;
+    color: #f8fafc;
+  }
+  .poruka-prefiks { color: #cbd5e1; }
+  .poruka-praznina {
+    display: inline-block;
+    min-width: 110px;
+    padding: 2px 12px;
+    margin-left: 6px;
+    border-radius: 6px;
+    border: 2px dashed #38bdf8;
+    color: #38bdf8;
+    font-weight: bold;
+    text-align: center;
+  }
+  .poruka-praznina.rijeseno {
+    border-style: solid;
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.14);
+    color: #34d399;
+  }
+
+  .opcije-mreza {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+  }
+  .opcija-btn {
+    padding: 13px 14px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .opcija-btn:hover:not(:disabled) { border-color: #38bdf8; background: #172554; }
+  .opcija-btn:disabled { cursor: default; }
+  .opcija-btn.tocna {
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.2);
+    color: #34d399;
+  }
+  .opcija-btn.kriva {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+  }
+
+  .povratna-kutija {
+    display: none;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 14px;
+    gap: 10px;
+    flex-direction: column;
+  }
+  .povratna-kutija.tocno { border-color: #10b981; background: rgba(16, 185, 129, 0.08); }
+  .povratna-kutija.netocno { border-color: #f59e0b; background: rgba(245, 158, 11, 0.08); }
+  .povratna-naslov { font-size: 16px; font-weight: bold; color: #f8fafc; }
+  .povratna-opis { font-size: 13px; color: #cbd5e1; line-height: 1.45; }
+
+  .btn-primarni {
+    padding: 11px 16px;
+    border-radius: 6px;
+    border: none;
+    background: #10b981;
+    color: #064e3b;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .btn-primarni:hover:not(:disabled) { background: #34d399; }
+  .btn-primarni:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-sekundarni {
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .btn-sekundarni:hover { border-color: #38bdf8; }
+
+  /* Grafikon vjerojatnosti */
+  .vj-lista { display: flex; flex-direction: column; gap: 7px; }
+  .vj-red { display: flex; flex-direction: column; gap: 3px; }
+  .vj-oznaka {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #cbd5e1;
+  }
+  .vj-traka-pozadina {
+    width: 100%;
+    height: 8px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .vj-traka-punjenje {
+    height: 100%;
+    background: #38bdf8;
+    border-radius: 99px;
+    transition: width 0.25s ease;
+  }
+  .vj-red.prvi .vj-traka-punjenje { background: #10b981; }
+  .vj-red.prvi .vj-oznaka { color: #34d399; font-weight: bold; }
+
+  /* Slobodno pisanje & Live trening */
+  .mreza-dva {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  .brzi-pocetci { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip-start {
+    padding: 5px 10px;
+    border-radius: 99px;
+    border: 1px solid #334155;
+    background: #0f172a;
+    color: #cbd5e1;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .chip-start:hover { border-color: #38bdf8; color: #f8fafc; }
+
+  textarea {
+    width: 100%;
+    min-height: 105px;
+    background: #0f172a;
+    border: 2px solid #334155;
+    border-radius: 8px;
+    padding: 12px;
+    color: #f8fafc;
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.45;
+    resize: vertical;
+  }
+  textarea:focus { outline: none; border-color: #38bdf8; }
+
+  .kontekst-traka {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 13px;
+    color: #94a3b8;
+  }
+  .kontekst-gumbi { display: flex; gap: 6px; }
+  .kontekst-btn {
+    padding: 5px 10px;
+    border-radius: 6px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: #cbd5e1;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .kontekst-btn.aktivan {
+    background: #0284c7;
+    border-color: #0284c7;
+    color: #f8fafc;
+    font-weight: bold;
+  }
+
+  .predikcije-kutija {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 44px;
+    align-items: center;
+  }
+  .pred-btn {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #0284c7;
+    background: rgba(2, 132, 199, 0.2);
+    color: #f8fafc;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .pred-btn:hover { background: #0284c7; }
+  .pred-posto {
+    font-size: 11px;
+    background: #0f172a;
+    color: #38bdf8;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .gumbi-red { display: flex; flex-wrap: wrap; gap: 8px; }
+  .trening-info {
+    font-size: 13px;
+    color: #34d399;
+    display: none;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    padding: 8px 10px;
+    border-radius: 6px;
+  }
+
+  .skriveno { display: none !important; }
+
+  /* KONAČNI FOOTER */
+  .full-footer {
+    width: 100%;
+    background: linear-gradient(135deg, #172554 0%, #0f172a 100%);
+    border-top: 2px solid #0284c7;
+    margin-top: 40px;
+    padding: 20px 16px;
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+  }
+  .footer-unutarnji {
+    max-width: 1060px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .footer-podaci {
+    color: #e2e8f0;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .footer-podaci strong {
+    color: #ffffff;
+  }
+  .footer-loga {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .logo-kvadrat {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    overflow: hidden;
+    padding: 0;
+    box-sizing: border-box;
+    display: block;
+  }
+  .logo-kvadrat.bijela-podloga {
+    background: #ffffff;
+  }
+  .logo-kvadrat.tamna-podloga {
+    background: #0f172a;
+    border: 1px solid #38bdf8;
+  }
+  .logo-kvadrat img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<main class="glavni-sadrzaj">
+  <div class="nav-vrh">
+    <a class="natrag-btn" href="../index.html">← Povratak na početnu</a>
+  </div>
+
+  <h1>💬 Pogodi što AI misli!</h1>
+  <div class="prica">
+    🤖 <strong>Kako ChatGPT pogađa sljedeću riječ?</strong> Naš mali jezični model naučio je obrasce iz hrvatskih rečenica i računa vjerojatnost za svaku riječ. Odigraj kviz od 5 rundi ili uđi u <strong>AI Studio</strong> i nauči ga nove rečenice uživo!
+  </div>
+
+  <div class="gornja-traka">
+    <div class="modovi">
+      <button class="mod-btn aktivan" onclick="promijeniMod('kviz', this)">🎯 Kviz: Pogodi #1 riječ</button>
+      <button class="mod-btn" onclick="promijeniMod('studio', this)">✍️ AI Studio & Trening</button>
+    </div>
+    <div class="hud">
+      <div class="bedz">🏆 Bodovi: <strong id="bodoviPrikaz">0</strong></div>
+      <div class="bedz">📚 Rečenica u modelu: <strong id="brojRecenica">0</strong></div>
+      <div class="bedz">🔤 Rječnik: <strong id="velicinaRjecnika">0</strong></div>
+    </div>
+  </div>
+
+  <!-- MOD 1: KVIZ -->
+  <div id="sekcijaKviz" class="kartica">
+    <div class="kviz-vrh">
+      <span class="oznaka">IZAZOV: POGODI NAJVJEROJATNIJU RIJEČ</span>
+      <span class="kviz-napredak" id="kvizNapredak">Runda 1 / 5</span>
+    </div>
+
+    <div class="poruka-okvir" id="kvizPoruka">
+      <span class="poruka-prefiks" id="kvizPrefiks"></span>
+      <span class="poruka-praznina" id="kvizPraznina">?</span>
+    </div>
+
+    <div class="opcije-mreza" id="kvizOpcije"></div>
+
+    <div class="povratna-kutija" id="kvizPovratna">
+      <div class="povratna-naslov" id="kvizPovratnaNaslov"></div>
+      <div class="povratna-opis" id="kvizPovratnaOpis"></div>
+      <div class="vj-lista" id="kvizGraf"></div>
+      <button class="btn-primarni" id="kvizDaljeBtn" onclick="sljedecaRunda()">Sljedeća runda →</button>
+    </div>
+  </div>
+
+  <!-- MOD 2: AI STUDIO -->
+  <div id="sekcijaStudio" class="mreza-dva skriveno">
+    <div class="kartica">
+      <span class="oznaka">TIPKAJ I TESTIRAJ MODEL</span>
+
+      <div class="brzi-pocetci">
+        <span style="font-size:12px; color:#94a3b8;">Brzi početak:</span>
+        <button class="chip-start" onclick="umetniPocetak('Danas ')">Danas...</button>
+        <button class="chip-start" onclick="umetniPocetak('Želim ići ')">Želim ići...</button>
+        <button class="chip-start" onclick="umetniPocetak('Na PMF-u ')">Na PMF-u...</button>
+        <button class="chip-start" onclick="umetniPocetak('Ja volim ')">Ja volim...</button>
+        <button class="chip-start" onclick="umetniPocetak('Sutra imam ')">Sutra imam...</button>
+      </div>
+
+      <textarea id="textInput" placeholder="Napiši početak rečenice (npr. 'Danas je...' ili 'Želim ići...') i klikći predložene riječi!"></textarea>
+
+      <div class="kontekst-traka">
+        <span id="aktivniKontekstOpis">Kontekst: čekam unos...</span>
+        <div class="kontekst-gumbi">
+          <button class="kontekst-btn aktivan" id="btnTrigram" onclick="postaviKontekst(true)">2 riječi (Trigram)</button>
+          <button class="kontekst-btn" id="btnBigram" onclick="postaviKontekst(false)">1 riječ (Bigram)</button>
+        </div>
+      </div>
+
+      <div class="predikcije-kutija" id="predictions">
+        <span style="color:#64748b; font-size:14px;">Predviđanja će se pojaviti ovdje čim napišeš riječ...</span>
+      </div>
+
+      <div class="gumbi-red">
+        <button class="btn-primarni" style="flex:2;" onclick="nauciRecenicu()">🧠 Nauči AI ovu rečenicu</button>
+        <button class="btn-sekundarni" style="flex:1;" onclick="ocistiTekst()">🗑️ Očisti</button>
+      </div>
+
+      <div class="trening-info" id="treningInfo"></div>
+    </div>
+
+    <div class="kartica">
+      <span class="oznaka">ŠTO MODEL TRENUTNO VIDI</span>
+      <div style="font-size:14px; color:#cbd5e1; line-height:1.45;" id="studioObjasnjenje">
+        Upiši riječ lijevo da vidiš kako jezični model rangira kandidate na temelju rečenica koje je dosad pročitao.
+      </div>
+      <div class="vj-lista" id="studioGraf"></div>
+      <div style="background:#0f172a; border:1px solid #334155; border-radius:8px; padding:12px; font-size:13px; color:#94a3b8; line-height:1.45;">
+        💡 <strong style="color:#f8fafc;">Isprobaj trik:</strong> Upiši <em>"želim ići"</em> i prebaci gore između <strong>2 riječi (Trigram)</strong> i <strong>1 riječ (Bigram)</strong> da vidiš zašto pametniji AI modeli pamte dulji kontekst!
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="full-footer">
+  <div class="footer-unutarnji">
+    <div class="footer-podaci">
+      <div><strong>Prirodoslovno-matematički fakultet Split</strong></div>
+      <div>Odjel za informatiku</div>
+      <div style="color: #93c5fd;">Ruđera Boškovića 33, 21000 Split</div>
+    </div>
+
+    <div class="footer-loga">
+      <div class="logo-kvadrat bijela-podloga">
+        <img src="../img/pmf_logo.jpg" alt="Logo fakulteta">
+      </div>
+      <div class="logo-kvadrat tamna-podloga">
+        <img src="../img/O_I_logo.png" alt="Logo odjela">
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const bazniKorpus = [
+  "danas je lijep dan",
+  "danas je sunčano vrijeme",
+  "danas je sunčano i toplo",
+  "danas je sunčano vani",
+  "danas je hladno vani",
+  "danas idem u školu",
+  "danas imam test",
+  "danas sam sretan",
+  "danas sam umoran",
+  "danas radim cijeli dan",
+  "danas učim za ispit",
+  "danas ću ostati kući",
+  "danas ću ići u grad",
+  "danas ne mogu doći",
+  "danas nemam vremena",
+
+  "ja sam učenik",
+  "ja sam iz hrvatske",
+  "ja sam sretan danas",
+  "ja idem u školu",
+  "ja volim programiranje",
+  "ja volim programiranje i matematiku",
+  "ja volim programiranje igara",
+  "ja volim informatiku",
+  "ja želim naučiti engleski",
+  "ja mogu pomoći tebi",
+  "ja trebam ići kući",
+  "ja ne razumijem ovo",
+  "ja ne znam odgovor",
+  "ja mislim da je dobro",
+  "ja ću biti tamo",
+
+  "imam puno posla",
+  "imam novu knjigu",
+  "imam dobru ideju",
+  "imam test sutra",
+  "imam pitanje za tebe",
+  "imam dovoljno vremena",
+  "imam problem s ovim",
+  "imam trening navečer",
+  "imam slobodan vikend",
+
+  "imaš li vremena",
+  "imaš li vremena za kavu",
+  "imaš li vremena sutra",
+  "imaš li pitanje",
+  "imaš li novca",
+  "imaš pravo u tome",
+  "imaš dobru ocjenu",
+  "imaš li plan večeras",
+  "imaš li ideju",
+
+  "sutra je utorak",
+  "sutra idem u školu",
+  "sutra imam ispit",
+  "sutra imam ispit iz matematike",
+  "sutra imam ispit iz informatike",
+  "sutra imam predavanje",
+  "sutra ću biti zauzet",
+  "sutra je slobodan dan",
+  "sutra počinje vikend",
+  "sutra ćemo se vidjeti",
+  "sutra idemo na izlet",
+
+  "moram ići sada",
+  "moram učiti više",
+  "moram završiti zadaću",
+  "moram poći kući",
+  "moram kupiti kruh",
+  "moram biti spreman",
+  "moram se odmoriti",
+
+  "želim ići na more",
+  "želim ići na kavu",
+  "želim ići na trening",
+  "želim ići kući",
+  "želim ići u kino",
+  "želim učiti programiranje",
+  "želim naučiti engleski",
+  "želim dobiti posao",
+  "želim jesti pizzu",
+  "želim putovati svijetom",
+
+  "trebam ići kući",
+  "trebam učiti za ispit",
+  "trebam učiti za kolokvij",
+  "trebam završiti zadaću",
+  "trebam više vremena",
+  "trebam tvoju pomoć",
+  "trebam odmoriti se",
+
+  "jučer sam bio u školi",
+  "jučer sam bio umoran",
+  "jučer sam učio cijeli dan",
+  "jučer je bilo lijepo vrijeme",
+  "jučer sam vidio prijatelja",
+  "jučer sam išao u kino",
+  "jučer je padala kiša",
+
+  "mogu li pitati nešto",
+  "mogu li pomoći tebi",
+  "mogu li doći sutra",
+  "mogu to napraviti",
+  "mogu ići s tobom",
+
+  "hoću ići s tobom",
+  "hoću naučiti to",
+  "hoću vidjeti film",
+  "hoću završiti brzo",
+  "hoću ostati kući",
+
+  "na pmf-u učimo programiranje",
+  "na pmf-u učimo algoritme",
+  "na pmf-u ima super ekipe",
+  "na pmf-u studiramo informatiku",
+  "umjetna inteligencija uči iz podataka",
+  "umjetna inteligencija uči iz rečenica",
+  "umjetna inteligencija prepoznaje rukopis",
+  "kava prije predavanja spašava dan",
+  "kava prije ispita je obavezna",
+  "algoritam traži najbrže rješenje",
+  "algoritam sortira podatke brzo"
+];
+
+let aktivniKorpus = [...bazniKorpus];
+let bigramModel = {};
+let trigramModel = {};
+let koristiTrigram = true;
+
+let bodovi = 0;
+let nizPogodaka = 0;
+let kvizPitanja = [];
+let trenutnaRunda = 0;
+let rundaZakljucana = false;
+
+function tokeniziraj(tekst) {
+  return tekst
+    .toLowerCase()
+    .replace(/[.,!?;:"()„“]/g, "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+function izgradiModel() {
+  bigramModel = {};
+  trigramModel = {};
+  const rjecnik = new Set();
+
+  aktivniKorpus.forEach(recenica => {
+    const rijeci = tokeniziraj(recenica);
+    rijeci.forEach(r => rjecnik.add(r));
+
+    for (let i = 0; i < rijeci.length - 1; i++) {
+      const w1 = rijeci[i];
+      const w2 = rijeci[i + 1];
+      if (!bigramModel[w1]) bigramModel[w1] = {};
+      bigramModel[w1][w2] = (bigramModel[w1][w2] || 0) + 1;
+
+      if (i < rijeci.length - 2) {
+        const w3 = rijeci[i + 2];
+        const kljuc = `${w1} ${w2}`;
+        if (!trigramModel[kljuc]) trigramModel[kljuc] = {};
+        trigramModel[kljuc][w3] = (trigramModel[kljuc][w3] || 0) + 1;
+      }
+    }
+  });
+
+  document.getElementById("brojRecenica").textContent = aktivniKorpus.length;
+  document.getElementById("velicinaRjecnika").textContent = rjecnik.size;
+}
+
+function sortirajKandidate(mapa) {
+  const ukupno = Object.values(mapa).reduce((s, c) => s + c, 0);
+  return Object.entries(mapa)
+    .sort((a, b) => b[1] - a[1])
+    .map(([rijec, broj]) => ({
+      rijec,
+      broj,
+      udio: (broj / ukupno) * 100
+    }));
+}
+
+function predvidiZaRijeci(rijeci, trigramMod = koristiTrigram, topN = 5) {
+  if (!rijeci.length) return { kontekst: "", tip: "", rezultati: [] };
+
+  const zadnja = rijeci[rijeci.length - 1];
+  if (trigramMod && rijeci.length >= 2) {
+    const par = `${rijeci[rijeci.length - 2]} ${zadnja}`;
+    if (trigramModel[par]) {
+      return {
+        kontekst: par,
+        tip: "Trigram (2 riječi)",
+        rezultati: sortirajKandidate(trigramModel[par]).slice(0, topN)
+      };
+    }
+  }
+
+  if (bigramModel[zadnja]) {
+    return {
+      kontekst: zadnja,
+      tip: "Bigram (1 riječ)",
+      rezultati: sortirajKandidate(bigramModel[zadnja]).slice(0, topN)
+    };
+  }
+
+  return { kontekst: zadnja, tip: "Nema u bazi", rezultati: [] };
+}
+
+function crtajGrafikon(containerEl, rezultati) {
+  containerEl.innerHTML = "";
+  rezultati.slice(0, 5).forEach((item, idx) => {
+    const red = document.createElement("div");
+    red.className = "vj-red" + (idx === 0 ? " prvi" : "");
+
+    const oznaka = document.createElement("div");
+    oznaka.className = "vj-oznaka";
+
+    const lijevo = document.createElement("span");
+    lijevo.textContent = `${item.rijec} (${item.broj}×)`;
+    const desno = document.createElement("span");
+    desno.textContent = `${item.udio.toFixed(0)}%`;
+
+    oznaka.appendChild(lijevo);
+    oznaka.appendChild(desno);
+
+    const pozadina = document.createElement("div");
+    pozadina.className = "vj-traka-pozadina";
+    const punjenje = document.createElement("div");
+    punjenje.className = "vj-traka-punjenje";
+    punjenje.style.width = `${item.udio.toFixed(1)}%`;
+    pozadina.appendChild(punjenje);
+
+    red.appendChild(oznaka);
+    red.appendChild(pozadina);
+    containerEl.appendChild(red);
+  });
+}
+
+const KANDIDATI_KVIZA = [
+  { prikaz: "Želim ići", prefiks: "želim ići", mamci: ["spavati", "u školu", "pjevati", "kući", "na"] },
+  { prikaz: "Danas je", prefiks: "danas je", mamci: ["kiša", "programiranje", "subota", "sunčano", "lijep"] },
+  { prikaz: "Ja volim", prefiks: "ja volim", mamci: ["kavu", "spavanje", "izlete", "programiranje", "nogomet"] },
+  { prikaz: "Sutra imam", prefiks: "sutra imam", mamci: ["ručak", "odmor", "kino", "ispit", "putovanje"] },
+  { prikaz: "Imaš li", prefiks: "imaš li", mamci: ["kruh", "ispit", "loptu", "vremena", "kapu"] },
+  { prikaz: "Umjetna inteligencija uči", prefiks: "inteligencija uči", mamci: ["brzo", "samostalno", "danas", "iz", "navečer"] },
+  { prikaz: "Na PMF-u", prefiks: "na pmf-u", mamci: ["spavamo", "pišemo", "učimo", "kuhamo", "putujemo"] },
+  { prikaz: "Trebam učiti", prefiks: "trebam učiti", mamci: ["odmah", "puno", "za", "sutra", "lako"] },
+  { prikaz: "Kava prije", prefiks: "kava prije", mamci: ["spavanja", "kina", "predavanja", "mora", "treninga"] },
+  { prikaz: "Jučer sam", prefiks: "jučer sam", mamci: ["kuhao", "spavao", "bio", "trčao", "čitao"] }
+];
+
+function pripremiKviz() {
+  bodovi = 0;
+  nizPogodaka = 0;
+  trenutnaRunda = 0;
+  document.getElementById("bodoviPrikaz").textContent = "0";
+
+  const valjani = KANDIDATI_KVIZA.map(k => {
+    const rijeci = tokeniziraj(k.prefiks);
+    const pred = predvidiZaRijeci(rijeci, true, 6);
+    if (!pred.rezultati.length) return null;
+    const najbolji = pred.rezultati[0];
+    const drugi = pred.rezultati[1];
+    if (drugi && najbolji.broj <= drugi.broj) return null;
+
+    const zabranjeni = new Set(pred.rezultati.map(r => r.rijec));
+    const opcijeMamci = k.mamci.filter(m => !zabranjeni.has(m)).slice(0, 3);
+    if (opcijeMamci.length < 3) return null;
+
+    const sveOpcije = [najbolji.rijec, ...opcijeMamci].sort(() => Math.random() - 0.5);
+    return {
+      prikaz: k.prikaz,
+      tocan: najbolji.rijec,
+      opcije: sveOpcije,
+      analiza: pred
+    };
+  }).filter(Boolean);
+
+  kvizPitanja = valjani.sort(() => Math.random() - 0.5).slice(0, 5);
+  prikaziRundukviza();
+}
+
+function prikaziRundukviza() {
+  rundaZakljucana = false;
+  const q = kvizPitanja[trenutnaRunda];
+
+  document.getElementById("kvizNapredak").textContent = `Runda ${trenutnaRunda + 1} / ${kvizPitanja.length}`;
+  document.getElementById("kvizPrefiks").textContent = q.prikaz;
+
+  const praznina = document.getElementById("kvizPraznina");
+  praznina.textContent = "?";
+  praznina.className = "poruka-praznina";
+
+  document.getElementById("kvizPovratna").style.display = "none";
+
+  const opcijeEl = document.getElementById("kvizOpcije");
+  opcijeEl.innerHTML = "";
+  q.opcije.forEach(opcija => {
+    const btn = document.createElement("button");
+    btn.className = "opcija-btn";
+    btn.textContent = opcija;
+    btn.onclick = () => odaberiOpcijuKviza(opcija, btn);
+    opcijeEl.appendChild(btn);
+  });
+}
+
+function odaberiOpcijuKviza(odabrano, kliknutiBtn) {
+  if (rundaZakljucana) return;
+  rundaZakljucana = true;
+
+  const q = kvizPitanja[trenutnaRunda];
+  const tocno = odabrano === q.tocan;
+
+  document.querySelectorAll("#kvizOpcije .opcija-btn").forEach(btn => {
+    btn.disabled = true;
+    if (btn.textContent === q.tocan) btn.classList.add("tocna");
+    else if (btn === kliknutiBtn && !tocno) btn.classList.add("kriva");
+  });
+
+  const praznina = document.getElementById("kvizPraznina");
+  praznina.textContent = q.tocan;
+  praznina.classList.add("rijeseno");
+
+  const povratna = document.getElementById("kvizPovratna");
+  const naslov = document.getElementById("kvizPovratnaNaslov");
+  const opis = document.getElementById("kvizPovratnaOpis");
+
+  povratna.className = "povratna-kutija " + (tocno ? "tocno" : "netocno");
+  if (tocno) {
+    nizPogodaka++;
+    const bonus = (nizPogodaka - 1) * 25;
+    const zarada = 100 + bonus;
+    bodovi += zarada;
+    document.getElementById("bodoviPrikaz").textContent = bodovi;
+    naslov.textContent = `🎉 Točno! Model je odabrao "${q.tocan}" (+${zarada} bod.)`;
+  } else {
+    nizPogodaka = 0;
+    naslov.textContent = `🤔 Zapravo je AI najviše puta vidio riječ "${q.tocan}"`;
+  }
+
+  opis.textContent = `Temeljem konteksta "${q.analiza.kontekst}" (${q.analiza.tip}), ovo su najčešći nastavci iz baze rečenica:`;
+  crtajGrafikon(document.getElementById("kvizGraf"), q.analiza.rezultati);
+
+  const daljeBtn = document.getElementById("kvizDaljeBtn");
+  daljeBtn.textContent = trenutnaRunda < kvizPitanja.length - 1 ? "Sljedeća runda →" : "🏁 Odigraj novi kviz";
+  povratna.style.display = "flex";
+}
+
+function sljedecaRunda() {
+  if (trenutnaRunda < kvizPitanja.length - 1) {
+    trenutnaRunda++;
+    prikaziRundukviza();
+  } else {
+    pripremiKviz();
+  }
+}
+
+function promijeniMod(mod, gumb) {
+  document.querySelectorAll(".mod-btn").forEach(b => b.classList.remove("aktivan"));
+  gumb.classList.add("aktivan");
+
+  const jeKviz = mod === "kviz";
+  document.getElementById("sekcijaKviz").classList.toggle("skriveno", !jeKviz);
+  document.getElementById("sekcijaStudio").classList.toggle("skriveno", jeKviz);
+
+  if (!jeKviz) osvjeziStudio();
+}
+
+function postaviKontekst(koristiDva) {
+  koristiTrigram = koristiDva;
+  document.getElementById("btnTrigram").classList.toggle("aktivan", koristiDva);
+  document.getElementById("btnBigram").classList.toggle("aktivan", !koristiDva);
+  osvjeziStudio();
+}
+
+function umetniPocetak(tekst) {
+  const input = document.getElementById("textInput");
+  input.value = tekst;
+  input.focus();
+  osvjeziStudio();
+}
+
+function dodajRijec(rijec) {
+  const input = document.getElementById("textInput");
+  const ocisceno = input.value.trim();
+  input.value = (ocisceno ? ocisceno + " " : "") + rijec + " ";
+  input.focus();
+  osvjeziStudio();
+}
+
+function ocistiTekst() {
+  document.getElementById("textInput").value = "";
+  document.getElementById("treningInfo").style.display = "none";
+  osvjeziStudio();
+}
+
+function osvjeziStudio() {
+  const tekst = document.getElementById("textInput").value;
+  const rijeci = tokeniziraj(tekst);
+  const predDiv = document.getElementById("predictions");
+  const kontekstOpis = document.getElementById("aktivniKontekstOpis");
+  const objasnjenje = document.getElementById("studioObjasnjenje");
+  const graf = document.getElementById("studioGraf");
+
+  if (!rijeci.length) {
+    kontekstOpis.textContent = "Kontekst: čekam unos...";
+    predDiv.innerHTML = '<span style="color:#64748b; font-size:14px;">Predviđanja će se pojaviti ovdje čim napišeš riječ...</span>';
+    objasnjenje.textContent = "Upiši riječ lijevo da vidiš kako jezični model rangira kandidate na temelju rečenica koje je dosad pročitao.";
+    graf.innerHTML = "";
+    return;
+  }
+
+  const pred = predvidiZaRijeci(rijeci, koristiTrigram, 5);
+  kontekstOpis.textContent = `Aktivno (${pred.tip}): "${pred.kontekst}"`;
+
+  predDiv.innerHTML = "";
+  if (!pred.rezultati.length) {
+    const info = document.createElement("span");
+    info.style.color = "#94a3b8";
+    info.style.fontSize = "14px";
+    info.textContent = `Riječ "${pred.kontekst}" još ne postoji u bazi — dovrši rečenicu i klikni "Nauči AI"!`;
+    predDiv.appendChild(info);
+
+    objasnjenje.textContent = "Model ne prepoznaje ovu riječ jer je nije vidio tijekom treniranja. Dodaj je u model gumbom lijevo!";
+    graf.innerHTML = "";
+    return;
+  }
+
+  pred.rezultati.forEach(item => {
+    const btn = document.createElement("button");
+    btn.className = "pred-btn";
+
+    const wSpan = document.createElement("span");
+    wSpan.textContent = item.rijec;
+    const pSpan = document.createElement("span");
+    pSpan.className = "pred-posto";
+    pSpan.textContent = `${item.udio.toFixed(0)}%`;
+
+    btn.appendChild(wSpan);
+    btn.appendChild(pSpan);
+    btn.onclick = () => dodajRijec(item.rijec);
+    predDiv.appendChild(btn);
+  });
+
+  objasnjenje.textContent = `Na temelju ${pred.tip.toLowerCase()} konteksta "${pred.kontekst}", najvjerojatnija sljedeća riječ je "${pred.rezultati[0].rijec}" (${pred.rezultati[0].udio.toFixed(0)}%).`;
+  crtajGrafikon(graf, pred.rezultati);
+}
+
+function nauciRecenicu() {
+  const input = document.getElementById("textInput");
+  const rijeci = tokeniziraj(input.value);
+  const info = document.getElementById("treningInfo");
+
+  if (rijeci.length < 2) {
+    info.textContent = "⚠️ Upiši barem 2 riječi kako bi model mogao naučiti vezu između njih.";
+    info.style.display = "block";
+    return;
+  }
+
+  const novaRecenica = rijeci.join(" ");
+  aktivniKorpus.push(novaRecenica);
+  izgradiModel();
+  osvjeziStudio();
+
+  info.textContent = `✅ Naučeno! Rečenica "${novaRecenica}" dodana je u model. Sad je testiraj ponovnim tipkanjem!`;
+  info.style.display = "block";
+}
+
+document.getElementById("textInput").addEventListener("input", osvjeziStudio);
+izgradiModel();
+pripremiKviz();
+</script>
+</body>
+</html>

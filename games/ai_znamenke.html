@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔓 Neuralna brava | Odjel za informatiku</title>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.18.0/dist/tf.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: system-ui, sans-serif;
+    background: radial-gradient(circle at 70% 0%, rgba(56, 189, 248, 0.08), transparent 50%), #0f172a;
+    background-attachment: fixed;
+    color: #f8fafc;
+  }
+
+  .glavni-sadrzaj {
+    flex: 1;
+    width: 100%;
+    max-width: 1060px;
+    margin: 20px auto;
+    padding: 0 16px;
+    box-sizing: border-box;
+  }
+
+  .nav-vrh {
+    margin-bottom: 14px;
+    font-family: system-ui, sans-serif;
+  }
+  .natrag-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    background: #1e293b;
+    color: #38bdf8;
+    border: 1px solid #334155;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .natrag-btn:hover {
+    background: #334155;
+    color: #ffffff;
+  }
+
+  h1 { color: #38bdf8; margin: 0 0 8px; }
+  .prica {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-left: 4px solid #38bdf8;
+    border-radius: 8px;
+    padding: 14px 16px;
+    color: #cbd5e1;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    font-size: 15px;
+  }
+
+  /* Modovi igre i status */
+  .gornja-traka {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .modovi { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mod-btn {
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid #475569;
+    background: #1e293b;
+    color: #f8fafc;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .mod-btn:hover { border-color: #38bdf8; }
+  .mod-btn.aktivan { background: #0284c7; border-color: #0284c7; font-weight: bold; }
+
+  .hud { display: flex; flex-wrap: wrap; gap: 8px; }
+  .bedz {
+    background: #1e293b;
+    border: 1px solid #334155;
+    padding: 7px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #cbd5e1;
+  }
+  .bedz strong { color: #38bdf8; }
+  .bedz.spremno strong { color: #10b981; }
+  .bedz.greska strong { color: #ef4444; }
+
+  /* Glavni raspored */
+  .glavna-mreza {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  .kartica {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Prikaz misije / PIN-a */
+  .misija-zaglavlje {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .oznaka {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: #0f172a;
+    color: #38bdf8;
+    border: 1px solid #334155;
+  }
+  .zivoti { font-size: 16px; letter-spacing: 2px; }
+
+  .pin-traka {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 4px 0;
+  }
+  .pin-polje {
+    width: 56px;
+    height: 64px;
+    border-radius: 8px;
+    background: #0f172a;
+    border: 2px solid #334155;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: bold;
+    color: #64748b;
+  }
+  .pin-polje.aktivno {
+    border-color: #38bdf8;
+    color: #38bdf8;
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+  }
+  .pin-polje.otkljucano {
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.14);
+    color: #34d399;
+  }
+  .pin-polje small { font-size: 10px; color: #94a3b8; font-weight: normal; }
+
+  .zadatak-kutija {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+  }
+  .zadatak-kutija .uputa { font-size: 13px; color: #94a3b8; margin-bottom: 4px; }
+  .zadatak-kutija .meta { font-size: 26px; font-weight: bold; color: #f8fafc; }
+  .zadatak-kutija .meta span { color: #38bdf8; }
+
+  /* Platno za crtanje */
+  .platno-okvir {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  #drawCanvas {
+    width: 280px;
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+    background: #ffffff;
+    border: 3px solid #38bdf8;
+    border-radius: 10px;
+    touch-action: none;
+    cursor: crosshair;
+    display: block;
+  }
+  .crtanje-savjet { font-size: 12px; color: #94a3b8; text-align: center; }
+
+  .gumbi-akcija {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+  }
+  .btn-sekundarni {
+    flex: 1;
+    padding: 11px 14px;
+    border-radius: 6px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .btn-sekundarni:hover { border-color: #38bdf8; }
+
+  .btn-primarni {
+    flex: 2;
+    padding: 11px 14px;
+    border-radius: 6px;
+    border: none;
+    background: #10b981;
+    color: #064e3b;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .btn-primarni:hover:not(:disabled) { background: #34d399; }
+  .btn-primarni:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Desni stupac */
+  .rezultat-kutija {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 14px;
+    min-height: 76px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+  .rezultat-kutija.tocno { border-color: #10b981; background: rgba(16, 185, 129, 0.1); }
+  .rezultat-kutija.netocno { border-color: #f59e0b; background: rgba(245, 158, 11, 0.1); }
+  .rezultat-kutija.kraj { border-color: #ef4444; background: rgba(239, 68, 68, 0.1); }
+  .rezultat-glavni { font-size: 16px; font-weight: bold; color: #f8fafc; }
+  .rezultat-opis { font-size: 13px; color: #cbd5e1; line-height: 1.45; }
+
+  .ai-vid-red {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  #aiVision {
+    width: 56px;
+    height: 56px;
+    background: #000000;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    image-rendering: pixelated;
+    flex-shrink: 0;
+  }
+  .ai-vid-tekst { font-size: 12px; color: #94a3b8; line-height: 1.4; }
+  .ai-vid-tekst strong { color: #f8fafc; display: block; font-size: 13px; margin-bottom: 2px; }
+
+  /* Grafikon vjerojatnosti */
+  .vjerojatnosti { display: flex; flex-direction: column; gap: 8px; }
+  .vj-red { display: flex; flex-direction: column; gap: 3px; }
+  .vj-oznaka {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: #cbd5e1;
+  }
+  .vj-traka-pozadina {
+    width: 100%;
+    height: 9px;
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .vj-traka-punjenje {
+    height: 100%;
+    width: 0%;
+    background: #38bdf8;
+    border-radius: 99px;
+    transition: width 0.25s ease;
+  }
+  .vj-red.prvi .vj-traka-punjenje { background: #10b981; }
+  .vj-red.prvi .vj-oznaka { color: #34d399; font-weight: bold; }
+
+  .nova-runda-btn {
+    display: none;
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: 1px solid #38bdf8;
+    background: #0284c7;
+    color: #f8fafc;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .nova-runda-btn:hover { background: #0369a1; }
+
+  .podnozje {
+    margin-top: 20px;
+    font-size: 12px;
+    color: #64748b;
+    text-align: center;
+  }
+  .podnozje a { color: #38bdf8; text-decoration: none; }
+  .podnozje a:hover { text-decoration: underline; }
+
+  /* KONAČNI FOOTER */
+  .full-footer {
+    width: 100%;
+    background: linear-gradient(135deg, #172554 0%, #0f172a 100%);
+    border-top: 2px solid #0284c7;
+    margin-top: 40px;
+    padding: 20px 16px;
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+  }
+  .footer-unutarnji {
+    max-width: 1060px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .footer-podaci {
+    color: #e2e8f0;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .footer-podaci strong {
+    color: #ffffff;
+  }
+  .footer-loga {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .logo-kvadrat {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    overflow: hidden;
+    padding: 0;
+    box-sizing: border-box;
+    display: block;
+  }
+  .logo-kvadrat.bijela-podloga {
+    background: #ffffff;
+  }
+  .logo-kvadrat.tamna-podloga {
+    background: #0f172a;
+    border: 1px solid #38bdf8;
+  }
+  .logo-kvadrat img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<main class="glavni-sadrzaj">
+  <div class="nav-vrh">
+    <a class="natrag-btn" href="../index.html">← Povratak na početnu</a>
+  </div>
+
+  <h1>🔓 Neuralna brava</h1>
+  <div class="prica">
+    🤖 <strong>Pametna brava na serverskoj sobi</strong> koristi pravu neuronsku mrežu za prepoznavanje rukopisa! Napiši tražene znamenke dovoljno jasno da te AI prepozna i otključa sustav, ili testiraj što mreža vidi u Laboratoriju.
+  </div>
+
+  <div class="gornja-traka">
+    <div class="modovi">
+      <button class="mod-btn aktivan" data-mod="pin" onclick="promijeniMod('pin', this)">🔓 Probij PIN</button>
+      <button class="mod-btn" data-mod="math" onclick="promijeniMod('math', this)">🧮 Math-Captcha</button>
+      <button class="mod-btn" data-mod="lab" onclick="promijeniMod('lab', this)">🔬 AI Laboratorij</button>
+    </div>
+    <div class="hud">
+      <div class="bedz">🏆 Bodovi: <strong id="bodoviPrikaz">0</strong></div>
+      <div class="bedz" id="modelStatusBedz">🤖 AI: <strong id="modelStatus">Učitavam model...</strong></div>
+    </div>
+  </div>
+
+  <div class="glavna-mreza">
+    <!-- Lijevi stupac: zadatak i crtanje -->
+    <div class="kartica">
+      <div class="misija-zaglavlje">
+        <span class="oznaka" id="modOznaka">MISIJA: 4-ZNAMENKASTI PIN</span>
+        <span class="zivoti" id="zivotiPrikaz">❤️❤️❤️</span>
+      </div>
+
+      <div class="pin-traka" id="pinTraka"></div>
+
+      <div class="zadatak-kutija" id="zadatakKutija">
+        <div class="uputa" id="zadatakUputa">Učitavam zadatak...</div>
+        <div class="meta" id="zadatakMeta">—</div>
+      </div>
+
+      <div class="platno-okvir">
+        <canvas id="drawCanvas" width="280" height="280"></canvas>
+        <div class="crtanje-savjet">Piši krupno i jasno jednim potezom ili u sredini polja.</div>
+        <div class="gumbi-akcija">
+          <button class="btn-sekundarni" onclick="ocistiPlatno()">🗑️ Obriši</button>
+          <button class="btn-primarni" id="provjeriBtn" onclick="provjeriZnamenku()" disabled>⚡ Pošalji AI-ju</button>
+        </div>
+        <button class="nova-runda-btn" id="novaRundaBtn" onclick="pokreniNovuIgru()">🔄 Pokreni novi izazov</button>
+      </div>
+    </div>
+
+    <!-- Desni stupac: povratna poruka i AI mozak -->
+    <div class="kartica">
+      <span class="oznaka">ANALIZA NEURONSKE MREŽE</span>
+
+      <div class="rezultat-kutija" id="rezultatKutija">
+        <div class="rezultat-glavni" id="rezultatGlavni">⏳ Pripremam neuronsku mrežu...</div>
+        <div class="rezultat-opis" id="rezultatOpis">Čim AI bude spreman, možeš početi crtati znamenke u bijelom okviru.</div>
+      </div>
+
+      <div class="ai-vid-red">
+        <canvas id="aiVision" width="28" height="28"></canvas>
+        <div class="ai-vid-tekst">
+          <strong>👁️ Što AI zapravo vidi (28×28 px)</strong>
+          Tvoj se crtež automatski obrezuje, centrira i pretvara u 784 broja (nijanse sive) prije ulaska u mrežu.
+        </div>
+      </div>
+
+      <div>
+        <div style="font-size: 13px; color: #94a3b8; margin-bottom: 8px; font-weight: bold;">
+          TOP 5 VJEROJATNOSTI U IZLAZNOM SLOJU:
+        </div>
+        <div class="vjerojatnosti" id="vjerojatnosti">
+          <div style="font-size: 13px; color: #64748b;">Pošalji crtež da vidiš koliko je mreža sigurna za svaku znamenku.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="podnozje">
+    MNIST model (TensorFlow.js): <a href="https://github.com/maneprajakta/Digit_Recognition_Web_App" target="_blank" rel="noopener">@maneprajakta</a>
+  </div>
+</main>
+
+<footer class="full-footer">
+  <div class="footer-unutarnji">
+    <div class="footer-podaci">
+      <div><strong>Prirodoslovno-matematički fakultet Split</strong></div>
+      <div>Odjel za informatiku</div>
+      <div style="color: #93c5fd;">Ruđera Boškovića 33, 21000 Split</div>
+    </div>
+
+    <div class="footer-loga">
+      <div class="logo-kvadrat bijela-podloga">
+        <img src="../img/pmf_logo.jpg" alt="Logo fakulteta">
+      </div>
+      <div class="logo-kvadrat tamna-podloga">
+        <img src="../img/O_I_logo.png" alt="Logo odjela">
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const PRIMARY_MODEL_URL = "https://raw.githubusercontent.com/maneprajakta/Digit_Recognition_Web_App/refs/heads/master/models/model.json";
+const FALLBACK_MODEL_URL = "https://storage.googleapis.com/tfjs-models/tfjs/mnist_v1/model.json";
+
+const canvas = document.getElementById("drawCanvas");
+const ctx = canvas.getContext("2d", { willReadFrequently: true });
+const aiVisionCanvas = document.getElementById("aiVision");
+const aiVisionCtx = aiVisionCanvas.getContext("2d");
+
+let model = null;
+let crtanjeUTijeku = false;
+let aktivniMod = "pin";
+let bodovi = 0;
+
+let pinKod = [];
+let mathZadaci = [];
+let trenutniKorak = 0;
+let zivoti = 3;
+let igraGotova = false;
+
+function postaviPlatno() {
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = "#000000";
+  ctx.lineWidth = 18;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+}
+
+function dohvatiPoziciju(e) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  return {
+    x: (e.clientX - rect.left) * scaleX,
+    y: (e.clientY - rect.top) * scaleY
+  };
+}
+
+canvas.addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  canvas.setPointerCapture(e.pointerId);
+  crtanjeUTijeku = true;
+  const pos = dohvatiPoziciju(e);
+  ctx.beginPath();
+  ctx.moveTo(pos.x, pos.y);
+  ctx.lineTo(pos.x + 0.01, pos.y + 0.01);
+  ctx.stroke();
+});
+
+canvas.addEventListener("pointermove", (e) => {
+  if (!crtanjeUTijeku) return;
+  e.preventDefault();
+  const pos = dohvatiPoziciju(e);
+  ctx.lineTo(pos.x, pos.y);
+  ctx.stroke();
+});
+
+function zaustaviCrtanje() {
+  crtanjeUTijeku = false;
+}
+
+canvas.addEventListener("pointerup", zaustaviCrtanje);
+canvas.addEventListener("pointercancel", zaustaviCrtanje);
+
+function ocistiPlatno() {
+  postaviPlatno();
+  aiVisionCtx.fillStyle = "#000000";
+  aiVisionCtx.fillRect(0, 0, 28, 28);
+}
+
+async function ucitajModel() {
+  const statusEl = document.getElementById("modelStatus");
+  const bedz = document.getElementById("modelStatusBedz");
+  try {
+    model = await tf.loadLayersModel(PRIMARY_MODEL_URL);
+  } catch (err1) {
+    console.warn("Primarni model nedostupan, pokušavam rezervni...", err1);
+    try {
+      model = await tf.loadLayersModel(FALLBACK_MODEL_URL);
+    } catch (err2) {
+      console.error("Greška pri učitavanju modela:", err2);
+      statusEl.textContent = "Greška učitavanja";
+      bedz.classList.add("greska");
+      postaviRezultat("kraj", "❌ Model se nije mogao učitati", "Provjeri internetsku vezu i osvježi stranicu.");
+      return;
+    }
+  }
+
+  statusEl.textContent = "Spreman";
+  bedz.classList.add("spremno");
+  document.getElementById("provjeriBtn").disabled = false;
+  postaviRezultat("", "✅ AI je spreman!", "Nacrtaj traženu znamenku i klikni 'Pošalji AI-ju'.");
+}
+
+function generirajMathZadatke(broj = 5) {
+  const lista = [];
+  for (let i = 0; i < broj; i++) {
+    const tip = Math.floor(Math.random() * 3);
+    if (tip === 0) {
+      const rez = Math.floor(Math.random() * 9) + 1;
+      const a = Math.floor(Math.random() * (rez + 1));
+      const b = rez - a;
+      lista.push({ tekst: `${a} + ${b} = ?`, odgovor: rez });
+    } else if (tip === 1) {
+      const a = Math.floor(Math.random() * 9) + 1;
+      const b = Math.floor(Math.random() * (a + 1));
+      lista.push({ tekst: `${a} − ${b} = ?`, odgovor: a - b });
+    } else {
+      const parovi = [[2,2,4],[2,3,6],[2,4,8],[3,2,6],[3,3,9],[4,2,8]];
+      const [a, b, rez] = parovi[Math.floor(Math.random() * parovi.length)];
+      lista.push({ tekst: `${a} × ${b} = ?`, odgovor: rez });
+    }
+  }
+  return lista;
+}
+
+function pokreniNovuIgru() {
+  trenutniKorak = 0;
+  zivoti = 3;
+  igraGotova = false;
+  document.getElementById("novaRundaBtn").style.display = "none";
+  document.getElementById("provjeriBtn").disabled = !model;
+  ocistiPlatno();
+
+  if (aktivniMod === "pin") {
+    pinKod = Array.from({ length: 4 }, () => Math.floor(Math.random() * 10));
+    document.getElementById("modOznaka").textContent = "MISIJA: 4-ZNAMENKASTI PIN";
+    document.getElementById("zivotiPrikaz").style.display = "inline";
+    document.getElementById("pinTraka").style.display = "flex";
+  } else if (aktivniMod === "math") {
+    mathZadaci = generirajMathZadatke(5);
+    document.getElementById("modOznaka").textContent = "MISIJA: MATH-CAPTCHA (5 RUNDI)";
+    document.getElementById("zivotiPrikaz").style.display = "inline";
+    document.getElementById("pinTraka").style.display = "flex";
+  } else {
+    document.getElementById("modOznaka").textContent = "SLOBODNI NAČIN RADA";
+    document.getElementById("zivotiPrikaz").style.display = "none";
+    document.getElementById("pinTraka").style.display = "none";
+  }
+
+  osvjeziPrikazMisije();
+  if (model) {
+    postaviRezultat("", "✍️ Nacrtaj znamenku", "Kad završiš potez, pritisni 'Pošalji AI-ju'.");
+  }
+}
+
+function promijeniMod(mod, gumb) {
+  aktivniMod = mod;
+  document.querySelectorAll(".mod-btn").forEach(b => b.classList.remove("aktivan"));
+  gumb.classList.add("aktivan");
+  pokreniNovuIgru();
+}
+
+function osvjeziPrikazMisije() {
+  document.getElementById("bodoviPrikaz").textContent = bodovi;
+  document.getElementById("zivotiPrikaz").textContent =
+    "❤️".repeat(zivoti) + "🖤".repeat(Math.max(0, 3 - zivoti));
+
+  const pinTraka = document.getElementById("pinTraka");
+  const uputa = document.getElementById("zadatakUputa");
+  const meta = document.getElementById("zadatakMeta");
+
+  if (aktivniMod === "pin") {
+    pinTraka.innerHTML = pinKod.map((broj, idx) => {
+      let klasa = "pin-polje";
+      let prikaz = broj;
+      if (idx < trenutniKorak) {
+        klasa += " otkljucano";
+        prikaz = `${broj}✓`;
+      } else if (idx === trenutniKorak && !igraGotova) {
+        klasa += " aktivno";
+      }
+      return `<div class="${klasa}">${prikaz}<small>#${idx + 1}</small></div>`;
+    }).join("");
+
+    if (!igraGotova) {
+      uputa.textContent = `Znamenka ${trenutniKorak + 1} od 4 za otključavanje:`;
+      meta.innerHTML = `Nacrtaj broj <span>${pinKod[trenutniKorak]}</span>`;
+    }
+  } else if (aktivniMod === "math") {
+    pinTraka.innerHTML = mathZadaci.map((z, idx) => {
+      let klasa = "pin-polje";
+      let prikaz = "?";
+      if (idx < trenutniKorak) {
+        klasa += " otkljucano";
+        prikaz = `${z.odgovor}✓`;
+      } else if (idx === trenutniKorak && !igraGotova) {
+        klasa += " aktivno";
+      }
+      return `<div class="${klasa}">${prikaz}<small>${idx + 1}/5</small></div>`;
+    }).join("");
+
+    if (!igraGotova) {
+      uputa.textContent = `Runda ${trenutniKorak + 1} od 5 — izračunaj i nacrtaj rezultat:`;
+      meta.innerHTML = `<span>${mathZadaci[trenutniKorak].tekst}</span>`;
+    }
+  } else {
+    uputa.textContent = "Testiraj neuronsku mrežu u slobodnom načinu:";
+    meta.innerHTML = "Nacrtaj <span>bilo koju znamenku (0–9)</span>";
+  }
+}
+
+function postaviRezultat(tip, naslov, opis) {
+  const kutija = document.getElementById("rezultatKutija");
+  kutija.className = "rezultat-kutija" + (tip ? " " + tip : "");
+  document.getElementById("rezultatGlavni").textContent = naslov;
+  document.getElementById("rezultatOpis").textContent = opis;
+}
+
+function pripremiTensor() {
+  const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const data = imgData.data;
+
+  let minX = canvas.width, minY = canvas.height, maxX = -1, maxY = -1;
+  for (let y = 0; y < canvas.height; y++) {
+    for (let x = 0; x < canvas.width; x++) {
+      const idx = (y * canvas.width + x) * 4;
+      if (data[idx] < 235) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  if (maxX === -1) return null;
+
+  const boxW = Math.max(1, maxX - minX + 1);
+  const boxH = Math.max(1, maxY - minY + 1);
+  const scale = 20 / Math.max(boxW, boxH);
+  const targetW = boxW * scale;
+  const targetH = boxH * scale;
+  const offsetX = (28 - targetW) / 2;
+  const offsetY = (28 - targetH) / 2;
+
+  const small = document.createElement("canvas");
+  small.width = 28;
+  small.height = 28;
+  const sctx = small.getContext("2d");
+  sctx.fillStyle = "#ffffff";
+  sctx.fillRect(0, 0, 28, 28);
+  sctx.drawImage(canvas, minX, minY, boxW, boxH, offsetX, offsetY, targetW, targetH);
+
+  const smallData = sctx.getImageData(0, 0, 28, 28).data;
+  const input = new Float32Array(28 * 28);
+
+  const visionImg = aiVisionCtx.createImageData(28, 28);
+  for (let i = 0; i < 28 * 28; i++) {
+    const val = (255 - smallData[i * 4]) / 255;
+    input[i] = val;
+    const pixel = Math.round(val * 255);
+    visionImg.data[i * 4] = pixel;
+    visionImg.data[i * 4 + 1] = pixel;
+    visionImg.data[i * 4 + 2] = pixel;
+    visionImg.data[i * 4 + 3] = 255;
+  }
+  aiVisionCtx.putImageData(visionImg, 0, 0);
+
+  return tf.tensor4d(input, [1, 28, 28, 1]);
+}
+
+function prikaziVjerojatnosti(probs) {
+  const sortirano = Array.from(probs)
+    .map((p, znamenka) => ({ znamenka, p }))
+    .sort((a, b) => b.p - a.p)
+    .slice(0, 5);
+
+  const container = document.getElementById("vjerojatnosti");
+  container.innerHTML = sortirano.map((item, idx) => {
+    const postotak = (item.p * 100).toFixed(1);
+    return `
+      <div class="vj-red ${idx === 0 ? "prvi" : ""}">
+        <div class="vj-oznaka">
+          <span>Znamenka ${item.znamenka}</span>
+          <span>${postotak}%</span>
+        </div>
+        <div class="vj-traka-pozadina">
+          <div class="vj-traka-punjenje" style="width: ${postotak}%"></div>
+        </div>
+      </div>
+    `;
+  }).join("");
+}
+
+async function provjeriZnamenku() {
+  if (!model || igraGotova) return;
+
+  const tensor = pripremiTensor();
+  if (!tensor) {
+    postaviRezultat("netocno", "⚠️ Platno je prazno!", "Nacrtaj znamenku u bijelom polju prije slanja.");
+    return;
+  }
+
+  let pred = null;
+  try {
+    pred = model.predict(tensor);
+    const probs = await pred.data();
+
+    let best = 0;
+    for (let i = 1; i < probs.length; i++) {
+      if (probs[i] > probs[best]) best = i;
+    }
+    const sigurnost = probs[best];
+    const postotak = (sigurnost * 100).toFixed(1);
+
+    prikaziVjerojatnosti(probs);
+
+    if (aktivniMod === "lab") {
+      postaviRezultat(
+        "tocno",
+        `🤖 AI prepoznaje znamenku: ${best}`,
+        `Sigurnost mreže je ${postotak}%. Pogledaj desno što je mreža vidjela na 28×28 slici i probaj je zbuniti!`
+      );
+      return;
+    }
+
+    const trazeno = aktivniMod === "pin" ? pinKod[trenutniKorak] : mathZadaci[trenutniKorak].odgovor;
+
+    if (best === trazeno) {
+      const bonus = Math.round(sigurnost * 50);
+      const zarada = 100 + bonus;
+      bodovi += zarada;
+      trenutniKorak++;
+      ocistiPlatno();
+
+      const ukupnoKoraka = aktivniMod === "pin" ? pinKod.length : mathZadaci.length;
+      if (trenutniKorak >= ukupnoKoraka) {
+        igraGotova = true;
+        document.getElementById("provjeriBtn").disabled = true;
+        document.getElementById("novaRundaBtn").style.display = "block";
+        document.getElementById("zadatakUputa").textContent = "Misija uspješno završena!";
+        document.getElementById("zadatakMeta").innerHTML = "<span>🔓 Sustav otključan!</span>";
+        postaviRezultat(
+          "tocno",
+          `🎉 Bravo! Otključao/la si bravu! (+${zarada} bod.)`,
+          `Zadnja znamenka (${best}) prepoznata je sa ${postotak}% sigurnosti. Pokreni novi izazov ili isprobaj drugi mod!`
+        );
+      } else {
+        postaviRezultat(
+          "tocno",
+          `✅ Točno! AI je očitao ${best} (${postotak}%)`,
+          `Osvojio/la si +${zarada} bodova (uključuje +${bonus} bonus za sigurnost). Ideš na iduću znamenku!`
+        );
+      }
+    } else {
+      zivoti--;
+      ocistiPlatno();
+      if (zivoti <= 0) {
+        igraGotova = true;
+        document.getElementById("provjeriBtn").disabled = true;
+        document.getElementById("novaRundaBtn").style.display = "block";
+        document.getElementById("zadatakUputa").textContent = "Previše pogrešnih očitanja!";
+        document.getElementById("zadatakMeta").innerHTML = "<span style='color:#ef4444'>🔒 Brava zaključana</span>";
+        postaviRezultat(
+          "kraj",
+          `🚨 Alarm! AI je vidio ${best} (${postotak}%), a tražio se ${trazeno}.`,
+          "Potrošio/la si sva 3 pokušaja. Pokreni novi izazov i piši malo krupnije!"
+        );
+      } else {
+        postaviRezultat(
+          "netocno",
+          `🤔 AI misli da je to ${best} (${postotak}%), a treba ${trazeno}!`,
+          `Ostalo ti je još ${zivoti} ${zivoti === 1 ? "pokušaj" : "pokušaja"}. Pokušaj napisati znamenku jasnije.`
+        );
+      }
+    }
+
+    osvjeziPrikazMisije();
+  } catch (err) {
+    console.error("Greška pri predviđanju:", err);
+    postaviRezultat("kraj", "❌ Greška pri analizi", "Pokušaj ponovo nacrtati znamenku.");
+  } finally {
+    tensor.dispose();
+    if (pred) pred.dispose();
+  }
+}
+
+ocistiPlatno();
+pokreniNovuIgru();
+ucitajModel();
+</script>
+</body>
+</html>

@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🕵️‍♂️ Phishing Radar | Odjel za informatiku</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: system-ui, sans-serif;
+    background: radial-gradient(circle at 70% 0%, rgba(56, 189, 248, 0.08), transparent 50%), #0f172a;
+    background-attachment: fixed;
+    color: #f8fafc;
+  }
+
+  .glavni-sadrzaj {
+    flex: 1;
+    width: 100%;
+    max-width: 960px;
+    margin: 20px auto;
+    padding: 0 16px;
+    box-sizing: border-box;
+  }
+
+  .nav-vrh {
+    margin-bottom: 14px;
+    font-family: system-ui, sans-serif;
+  }
+  .natrag-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    background: #1e293b;
+    color: #38bdf8;
+    border: 1px solid #334155;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .natrag-btn:hover {
+    background: #334155;
+    color: #ffffff;
+  }
+
+  h1 { color: #38bdf8; margin: 0 0 8px; }
+  .prica {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-left: 4px solid #38bdf8;
+    border-radius: 8px;
+    padding: 14px 16px;
+    color: #cbd5e1;
+    line-height: 1.5;
+    margin-bottom: 18px;
+    font-size: 15px;
+  }
+
+  /* HUD */
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .bedz {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .bedz span { font-size: 12px; color: #94a3b8; }
+  .bedz strong { font-size: 20px; color: #38bdf8; font-variant-numeric: tabular-nums; }
+  .bedz.rekord strong { color: #fbbf24; }
+
+  /* Glavna kartica */
+  .arena {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .napredak-traka {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .oznaka {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: bold;
+    padding: 4px 9px;
+    border-radius: 4px;
+    background: #0f172a;
+    color: #38bdf8;
+    border: 1px solid #334155;
+  }
+  .progres-tockice { display: flex; gap: 6px; }
+  .tockica {
+    width: 24px;
+    height: 7px;
+    border-radius: 99px;
+    background: #334155;
+    transition: background 0.2s;
+  }
+  .tockica.aktivna { background: #38bdf8; }
+  .tockica.tocno { background: #10b981; }
+  .tockica.krivo { background: #ef4444; }
+
+  /* Simulacija poruke */
+  .poruka-kartica {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .poruka-vrh {
+    background: #020617;
+    padding: 12px 16px;
+    border-bottom: 1px solid #334155;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .platforma-red {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .platforma-bedz {
+    font-size: 12px;
+    font-weight: 700;
+    color: #e2e8f0;
+    background: #1e293b;
+    padding: 3px 9px;
+    border-radius: 99px;
+    border: 1px solid #334155;
+  }
+  .vrijeme-poruke { font-size: 12px; color: #64748b; }
+
+  .posiljatelj-red {
+    font-size: 14px;
+    color: #cbd5e1;
+    word-break: break-word;
+  }
+  .posiljatelj-adresa {
+    font-family: monospace;
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 13px;
+  }
+
+  .poruka-tijelo {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .poruka-naslov {
+    font-size: 16px;
+    font-weight: 700;
+    color: #f8fafc;
+  }
+  .poruka-tekst {
+    font-size: 15px;
+    line-height: 1.5;
+    color: #cbd5e1;
+  }
+  .link-pregled {
+    background: #1e293b;
+    border: 1px dashed #475569;
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .link-natpis { font-size: 11px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; }
+  .link-url {
+    font-family: monospace;
+    font-size: 13px;
+    color: #fbbf24;
+    word-break: break-all;
+  }
+
+  /* Gumbi za odluku (Korak 1) */
+  .odluka-mreza {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 520px) {
+    .odluka-mreza { grid-template-columns: 1fr; }
+  }
+  .odluka-btn {
+    padding: 14px 16px;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: transform 0.08s, filter 0.15s;
+  }
+  .odluka-btn:active { transform: scale(0.98); }
+  .btn-sigurno {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: #10b981;
+    color: #34d399;
+  }
+  .btn-sigurno:hover { background: rgba(16, 185, 129, 0.28); }
+  .btn-prevara {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: #ef4444;
+    color: #fca5a5;
+  }
+  .btn-prevara:hover { background: rgba(239, 68, 68, 0.28); }
+
+  /* Korak 2: Pronađi zamku */
+  .zamka-sekcija {
+    background: #0f172a;
+    border: 1px solid #f59e0b;
+    border-radius: 10px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .zamka-naslov {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fbbf24;
+  }
+  .zamka-opcije {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .zamka-btn {
+    text-align: left;
+    padding: 11px 14px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 14px;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  .zamka-btn:hover { border-color: #38bdf8; background: #172554; }
+
+  /* Povratna poruka */
+  .povratna-kutija {
+    border-radius: 10px;
+    padding: 16px;
+    border: 1px solid #334155;
+    background: #0f172a;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .povratna-kutija.tocno {
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.1);
+  }
+  .povratna-kutija.djelomicno {
+    border-color: #f59e0b;
+    background: rgba(245, 158, 11, 0.1);
+  }
+  .povratna-kutija.krivo {
+    border-color: #ef4444;
+    background: rgba(239, 68, 68, 0.1);
+  }
+  .povratna-naslov { font-size: 17px; font-weight: 700; color: #f8fafc; }
+  .povratna-opis { font-size: 14px; color: #cbd5e1; line-height: 1.5; }
+
+  .btn-primarni {
+    padding: 12px 18px;
+    border-radius: 6px;
+    border: none;
+    background: #10b981;
+    color: #064e3b;
+    font-weight: bold;
+    font-size: 15px;
+    cursor: pointer;
+    align-self: flex-start;
+  }
+  .btn-primarni:hover { background: #34d399; }
+
+  /* Završni ekran */
+  .kraj-kartica {
+    background: #0f172a;
+    border: 2px solid #38bdf8;
+    border-radius: 12px;
+    padding: 22px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .kraj-kartica h2 { margin: 0; color: #38bdf8; font-size: 24px; }
+  .titula {
+    font-size: 16px;
+    font-weight: bold;
+    color: #34d399;
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    padding: 6px 14px;
+    border-radius: 99px;
+  }
+  .savjeti-kutija {
+    width: 100%;
+    text-align: left;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 14px;
+    color: #cbd5e1;
+    line-height: 1.55;
+  }
+  .savjeti-kutija ul { margin: 8px 0 0; padding-left: 18px; }
+  .savjeti-kutija li { margin-bottom: 4px; }
+
+  .skriveno { display: none !important; }
+
+  /* KONAČNI FOOTER */
+  .full-footer {
+    width: 100%;
+    background: linear-gradient(135deg, #172554 0%, #0f172a 100%);
+    border-top: 2px solid #0284c7;
+    margin-top: 40px;
+    padding: 20px 16px;
+    box-sizing: border-box;
+    font-family: system-ui, sans-serif;
+  }
+  .footer-unutarnji {
+    max-width: 1060px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .footer-podaci {
+    color: #e2e8f0;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .footer-podaci strong {
+    color: #ffffff;
+  }
+  .footer-loga {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .logo-kvadrat {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    overflow: hidden;
+    padding: 0;
+    box-sizing: border-box;
+    display: block;
+  }
+  .logo-kvadrat.bijela-podloga {
+    background: #ffffff;
+  }
+  .logo-kvadrat.tamna-podloga {
+    background: #0f172a;
+    border: 1px solid #38bdf8;
+  }
+  .logo-kvadrat img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<main class="glavni-sadrzaj">
+  <div class="nav-vrh">
+    <a class="natrag-btn" href="../index.html">← Povratak na početnu</a>
+  </div>
+
+  <h1>🕵️‍♂️ Phishing Radar</h1>
+  <div class="prica">
+    🛡️ <strong>Uzbuna u studentskom sandučiću!</strong> Stigle su ti poruke s Discorda, Steama, pošte i školskog sustava. Neke su prave, a neke su opasne zamke. Prepoznaj prijevare, pronađi skriveni dokaz i osvoji značku kibernetičke sigurnosti!
+  </div>
+
+  <div class="hud">
+    <div class="bedz">
+      <span>🔎 Slučaj</span>
+      <strong id="slucajPrikaz">1 / 6</strong>
+    </div>
+    <div class="bedz">
+      <span>🏆 Bodovi</span>
+      <strong id="bodoviPrikaz">0</strong>
+    </div>
+    <div class="bedz">
+      <span>🔥 Niz točnih</span>
+      <strong id="nizPrikaz">0×</strong>
+    </div>
+    <div class="bedz rekord">
+      <span>👑 Rekord uređaja</span>
+      <strong id="rekordPrikaz">0</strong>
+    </div>
+  </div>
+
+  <div class="arena">
+    <div id="aktivnaIgra" style="display:flex; flex-direction:column; gap:16px;">
+      <div class="napredak-traka">
+        <span class="oznaka" id="kategorijaOznaka">ANALIZA PORUKE</span>
+        <div class="progres-tockice" id="progresTockice"></div>
+      </div>
+
+      <div class="poruka-kartica">
+        <div class="poruka-vrh">
+          <div class="platforma-red">
+            <span class="platforma-bedz" id="porukaPlatforma"></span>
+            <span class="vrijeme-poruke" id="porukaVrijeme"></span>
+          </div>
+          <div class="posiljatelj-red">
+            Od: <strong id="porukaIme"></strong> <span class="posiljatelj-adresa" id="porukaAdresa"></span>
+          </div>
+        </div>
+        <div class="poruka-tijelo">
+          <div class="poruka-naslov" id="porukaNaslov"></div>
+          <div class="poruka-tekst" id="porukaTekst"></div>
+          <div class="link-pregled">
+            <span class="link-natpis" id="linkNatpis">Poveznica / privitak u poruci:</span>
+            <span class="link-url" id="porukaLink"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Korak 1: Sigurno ili Prevara -->
+      <div class="odluka-mreza" id="korakOdluka">
+        <button class="odluka-btn btn-sigurno" onclick="procijeniPoruku(false)">✅ Sigurna poruka</button>
+        <button class="odluka-btn btn-prevara" onclick="procijeniPoruku(true)">🚨 Prevara (Phishing)</button>
+      </div>
+
+      <!-- Korak 2: Odaberi dokaz -->
+      <div class="zamka-sekcija skriveno" id="korakZamka">
+        <div class="zamka-naslov">🎯 Bravo, prepoznao/la si prevaru! Odaberi glavni dokaz za +50 bonus bodova:</div>
+        <div class="zamka-opcije" id="zamkaOpcije"></div>
+      </div>
+
+      <!-- Povratna informacija -->
+      <div class="povratna-kutija skriveno" id="povratnaKutija">
+        <div class="povratna-naslov" id="povratnaNaslov"></div>
+        <div class="povratna-opis" id="povratnaOpis"></div>
+        <button class="btn-primarni" id="daljeBtn" onclick="sljedeciSlucaj()">Sljedeća poruka →</button>
+      </div>
+    </div>
+
+    <!-- Kraj runde -->
+    <div class="kraj-kartica skriveno" id="krajKartica">
+      <h2 id="krajNaslov">Analiza završena!</h2>
+      <div class="titula" id="krajTitula"></div>
+      <p id="krajOpis" style="margin:0; color:#cbd5e1; font-size:15px;"></p>
+
+      <div class="savjeti-kutija">
+        <strong>3 zlatna pravila za prepoznavanje prijevara:</strong>
+        <ul>
+          <li><strong>Provjeri svako slovo domene:</strong> napadači često mijenjaju <code>l</code> s <code>I</code> (npr. <code>pmf-spIit.hr</code> ili <code>dlscord</code>) ili dodaju nastavke poput <code>.top</code> i <code>.xyz</code>.</li>
+          <li><strong>Ne nasjedaj na paniku:</strong> poruke koje prijete brisanjem računa "za 30 minuta" služe tome da klikneš bez razmišljanja.</li>
+          <li><strong>Nikad ne pokreći nepoznate <code>.exe</code> priloge</strong> i ne upisuj karticu za "besplatne" nagrade ili dostavu od 1–2 €.</li>
+        </ul>
+      </div>
+
+      <button class="btn-primarni" style="align-self:center;" onclick="pokreniIgru()">🔄 Nova runda (druge poruke)</button>
+    </div>
+  </div>
+</main>
+
+<footer class="full-footer">
+  <div class="footer-unutarnji">
+    <div class="footer-podaci">
+      <div><strong>Prirodoslovno-matematički fakultet Split</strong></div>
+      <div>Odjel za informatiku</div>
+      <div style="color: #93c5fd;">Ruđera Boškovića 33, 21000 Split</div>
+    </div>
+
+    <div class="footer-loga">
+      <div class="logo-kvadrat bijela-podloga">
+        <img src="../img/pmf_logo.jpg" alt="Logo fakulteta">
+      </div>
+      <div class="logo-kvadrat tamna-podloga">
+        <img src="../img/O_I_logo.png" alt="Logo odjela">
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+const BAZA_PORUKA = [
+  {
+    jePhishing: true,
+    platforma: "💬 Discord DM",
+    vrijeme: "Upravo sada",
+    ime: "NitroGift Bot",
+    adresa: "FreeNitro_Official#0912",
+    naslov: "Čestitamo! Osvojio/la si 3 mjeseca Discord Nitra!",
+    tekst: "Nasumično smo odabrali aktivne korisnike za besplatni Nitro. Prijavi se svojim računom do ponoći kako bi aktivirao/la poklon.",
+    linkNatpis: "Gumb u poruci vodi na:",
+    link: "https://dlscord-gift.com/claim-nitro",
+    zamkaTocno: "Lažna domena 'dlscord-gift.com' — slovo 'i' zamijenjeno je slovom 'l'",
+    zamkaMamci: [
+      "Poruka je stigla u popodnevnim satima",
+      "U naslovu poruke nalazi se uskličnik"
+    ],
+    objasnjenje: "Klasični 'typosquatting' trik: napadači umjesto discord.com koriste sličnu domenu dlscord-gift.com kako bi ukrali tvoju lozinku i token."
+  },
+  {
+    jePhishing: true,
+    platforma: "📧 E-pošta (Školski sustav)",
+    vrijeme: "Prije 4 min",
+    ime: "AAI@EduHr Podrška",
+    adresa: "podrska@aai-eduhr-prijava.com",
+    naslov: "HITNO: Tvoj AAI@EduHr račun istječe za 2 sata!",
+    tekst: "Sustav provodi hitnu provjeru učenika. Ako odmah ne potvrdiš svoju lozinku, izgubit ćeš pristup e-Dnevniku i prijavama za maturu.",
+    linkNatpis: "Poveznica za prijavu:",
+    link: "https://aai-eduhr-prijava.com/potvrda",
+    zamkaTocno: "Lažna .com domena i umjetna hitnost — službeni sustav nikad ne traži lozinku hitnim mailom",
+    zamkaMamci: [
+      "U tekstu se spominju e-Dnevnik i matura",
+      "Adresa pošiljatelja sadrži znak '@'"
+    ],
+    objasnjenje: "Službene hrvatske akademske adrese koriste domene poput aaiedu.hr ili skole.hr, a ne nepoznate .com stranice s rokom od 2 sata."
+  },
+  {
+    jePhishing: true,
+    platforma: "📱 SMS poruka",
+    vrijeme: "Danas, 11:20",
+    ime: "Dostava paketa",
+    adresa: "+385 91 000 412",
+    naslov: "Paket čeka u skladištu",
+    tekst: "Vaša pošiljka nije mogla biti dostavljena zbog nepotpune adrese. Potvrdite adresu i uplatite 1,99 € za ponovnu dostavu.",
+    linkNatpis: "Poveznica iz SMS-a:",
+    link: "https://posta-hr-paket.top/plati",
+    zamkaTocno: "Sumnjiva '.top' domena i zahtjev za uplatom male svote karticom putem linka",
+    zamkaMamci: [
+      "Pošiljatelj ima hrvatski pozivni broj +385",
+      "Paket je navodno stigao u 11:20 ujutro"
+    ],
+    objasnjenje: "Lažne dostavne poruke igraju na znatiželju i mali iznos (1,99 €), ali čim upišeš podatke kartice na stranicu poput posta-hr-paket.top, prevaranti pokušaju skinuti puno veći iznos."
+  },
+  {
+    jePhishing: true,
+    platforma: "📸 Instagram DM",
+    vrijeme: "Prije 12 min",
+    ime: "Meta Support Help",
+    adresa: "@ig_verify_team24",
+    naslov: "Obavijest o trajnom brisanju profila",
+    tekst: "Tvoj račun je prijavljen zbog kršenja autorskih prava. Ispuni obrazac za žalbu u sljedećih 30 minuta ili će račun biti trajno obrisan!",
+    linkNatpis: "Obrazac za žalbu:",
+    link: "https://instagram-appeal-center.net/form",
+    zamkaTocno: "Privatni profil šalje prijetnju brisanjem u 30 minuta i vodi na neslužbenu .net domenu",
+    zamkaMamci: [
+      "Poruka je napisana na hrvatskom jeziku",
+      "Instagram koristi ikonu fotoaparata"
+    ],
+    objasnjenje: "Instagram i Meta nikad ne šalju prijetnje brisanjem preko nasumičnih profila u DM-u s linkovima na vanjske .net stranice."
+  },
+  {
+    jePhishing: true,
+    platforma: "📧 E-pošta (Faks)",
+    vrijeme: "Danas, 09:05",
+    ime: "Studentska referada",
+    adresa: "referada@pmf-spIit.hr",
+    naslov: "Obavezno preuzmi raspored za Smotru",
+    tekst: "U privitku se nalazi interaktivni raspored učionica za maturante. Preuzmi datoteku i pokreni je na svom računalu.",
+    linkNatpis: "Privitak u poruci:",
+    link: "Raspored_Smotre.exe (2.4 MB)",
+    zamkaTocno: "Opasan '.exe' program skriven kao dokument + veliko slovo 'I' umjesto 'l' u 'pmf-spIit.hr'",
+    zamkaMamci: [
+      "Veličina datoteke je 2.4 MB",
+      "Mail je poslan u 9 sati ujutro"
+    ],
+    objasnjenje: "Rasporedi i dokumenti dolaze kao PDF ili web stranica, nikad kao izvršna .exe datoteka! Uz to, u domeni je slovo 'l' zamijenjeno velikim slovom 'I'."
+  },
+  {
+    jePhishing: true,
+    platforma: "📷 Skenirani QR plakat",
+    vrijeme: "Upravo skenirano",
+    ime: "Brzi Wi-Fi & Nagradna igra",
+    adresa: "Javni QR kod",
+    naslov: "Osvoji novi mobitel i besplatan Wi-Fi!",
+    tekst: "Za aktivaciju besplatne mreže i ulazak u nagradnu igru unesi svoj broj mobitela i podatke bankovne kartice za provjeru dobi (naplata 0,00 €).",
+    linkNatpis: "Otvoreni URL s QR koda:",
+    link: "http://free-wifi-nagrada.xyz/kartica",
+    zamkaTocno: "Nesigurni 'http://' link (.xyz) koji traži podatke bankovne kartice za 'besplatnu' nagradu",
+    zamkaMamci: [
+      "QR kod se nalazi na papirnatom plakatu",
+      "Mreža nudi besplatan pristup internetu"
+    ],
+    objasnjenje: "To se zove 'Quishing' (QR phishing). Pravi besplatni Wi-Fi nikad ne traži broj bankovne kartice na sumnjivoj .xyz stranici bez enkripcije."
+  },
+  {
+    jePhishing: false,
+    platforma: "📧 E-pošta (PMF Split)",
+    vrijeme: "Jučer, 14:15",
+    ime: "Odjel za informatiku",
+    adresa: "smotra@pmfst.hr",
+    naslov: "Dobrodošli na Smotru sveučilišta!",
+    tekst: "Hvala što si posjetio/la naš štand. Sve informacije o upisima, studijskim programima i projektima možeš pogledati na službenoj stranici fakulteta.",
+    linkNatpis: "Službena poveznica:",
+    link: "https://www.pmfst.hr/upisi",
+    objasnjenje: "Sigurno! Pošiljatelj koristi pravu domenu fakulteta (pmfst.hr), link je zaštićen (https://) i nitko ne traži tvoju lozinku ni hitnu reakciju."
+  },
+  {
+    jePhishing: false,
+    platforma: "🎮 Steam Support",
+    vrijeme: "Prije 2 min",
+    ime: "Steam Guard",
+    adresa: "noreply@steampowered.com",
+    naslov: "Tvoj Steam Guard kod za pristup",
+    tekst: "Primili smo zahtjev za prijavu na tvoj račun (lokacija: Split, HR). Tvoj kod je 7K9P2. Ako to nisi bio/la ti, promijeni lozinku izravno u Steam aplikaciji.",
+    linkNatpis: "Službena stranica računa:",
+    link: "https://store.steampowered.com/account",
+    objasnjenje: "Sigurno! Ovo je prava dvofaktorska provjera s autentične domene steampowered.com koja te upućuje u tvoju aplikaciju umjesto na sumnjivi vanjski obrazac."
+  },
+  {
+    jePhishing: false,
+    platforma: "📧 E-pošta (Google)",
+    vrijeme: "Danas, 10:42",
+    ime: "Google Sigurnost",
+    adresa: "no-reply@accounts.google.com",
+    naslov: "Sigurnosno upozorenje: nova prijava",
+    tekst: "Tvoj Google račun upravo je korišten za prijavu na Windows Chrome preglednik. Ako si to bio/la ti, ne moraš ništa poduzimati.",
+    linkNatpis: "Provjera aktivnosti:",
+    link: "https://myaccount.google.com/security",
+    objasnjenje: "Sigurno! Domene accounts.google.com i myaccount.google.com su službene Googleove adrese, a poruka ne stvara lažnu paniku niti traži lozinku."
+  },
+  {
+    jePhishing: false,
+    platforma: "💻 GitHub Obavijest",
+    vrijeme: "Jučer, 18:30",
+    ime: "GitHub Security",
+    adresa: "notifications@github.com",
+    naslov: "Dvofaktorska autentifikacija (2FA) je uključena",
+    tekst: "Uspješno si aktivirao/la 2FA zaštitu na svom GitHub profilu. Preporučujemo da spremiš rezervne kodove za oporavak na sigurno mjesto.",
+    linkNatpis: "Postavke sigurnosti:",
+    link: "https://github.com/settings/security",
+    objasnjenje: "Sigurno! Autentična domena github.com šalje potvrdu za radnju koju si sam/a napravio/la i vodi na službene postavke računa."
+  }
+];
+
+const BROJ_SLUCAJEVA = 6;
+let rundaPoruka = [];
+let trenutniIdx = 0;
+let rezultati = [];
+let bodovi = 0;
+let niz = 0;
+let faza = "odluka";
+let rekord = ucitajRekord();
+
+function ucitajRekord() {
+  try {
+    return Number(localStorage.getItem("phishingRadarRekord")) || 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function spremiRekord(novi) {
+  try {
+    localStorage.setItem("phishingRadarRekord", String(novi));
+  } catch (e) {}
+}
+
+function promijesaj(nizElemenata) {
+  return [...nizElemenata].sort(() => Math.random() - 0.5);
+}
+
+function pokreniIgru() {
+  const prevare = promijesaj(BAZA_PORUKA.filter(p => p.jePhishing)).slice(0, 4);
+  const sigurne = promijesaj(BAZA_PORUKA.filter(p => !p.jePhishing)).slice(0, 2);
+  rundaPoruka = promijesaj([...prevare, ...sigurne]);
+
+  trenutniIdx = 0;
+  rezultati = Array(BROJ_SLUCAJEVA).fill(null);
+  bodovi = 0;
+  niz = 0;
+
+  document.getElementById("krajKartica").classList.add("skriveno");
+  document.getElementById("aktivnaIgra").classList.remove("skriveno");
+  osvjeziHUD();
+  prikaziSlucaj();
+}
+
+function osvjeziHUD() {
+  document.getElementById("slucajPrikaz").textContent = `${Math.min(trenutniIdx + 1, BROJ_SLUCAJEVA)} / ${BROJ_SLUCAJEVA}`;
+  document.getElementById("bodoviPrikaz").textContent = bodovi;
+  document.getElementById("nizPrikaz").textContent = `${niz}×`;
+  document.getElementById("rekordPrikaz").textContent = rekord;
+
+  const tockiceEl = document.getElementById("progresTockice");
+  tockiceEl.innerHTML = rezultati.map((r, i) => {
+    let klasa = "tockica";
+    if (r === true) klasa += " tocno";
+    else if (r === false) klasa += " krivo";
+    else if (i === trenutniIdx) klasa += " aktivna";
+    return `<span class="${klasa}"></span>`;
+  }).join("");
+}
+
+function prikaziSlucaj() {
+  faza = "odluka";
+  const p = rundaPoruka[trenutniIdx];
+
+  document.getElementById("kategorijaOznaka").textContent = `SLUČAJ ${trenutniIdx + 1} OD ${BROJ_SLUCAJEVA}`;
+  document.getElementById("porukaPlatforma").textContent = p.platforma;
+  document.getElementById("porukaVrijeme").textContent = p.vrijeme;
+  document.getElementById("porukaIme").textContent = p.ime;
+  document.getElementById("porukaAdresa").textContent = `<${p.adresa}>`;
+  document.getElementById("porukaNaslov").textContent = p.naslov;
+  document.getElementById("porukaTekst").textContent = p.tekst;
+  document.getElementById("linkNatpis").textContent = p.linkNatpis;
+  document.getElementById("porukaLink").textContent = p.link;
+
+  document.getElementById("korakOdluka").classList.remove("skriveno");
+  document.getElementById("korakZamka").classList.add("skriveno");
+  document.getElementById("povratnaKutija").classList.add("skriveno");
+  osvjeziHUD();
+}
+
+function procijeniPoruku(odabraoPhishing) {
+  if (faza !== "odluka") return;
+  const p = rundaPoruka[trenutniIdx];
+
+  if (odabraoPhishing === p.jePhishing) {
+    niz++;
+    const bonusNiz = Math.min(niz - 1, 4) * 20;
+    const zarada = 100 + bonusNiz;
+    bodovi += zarada;
+    rezultati[trenutniIdx] = true;
+
+    if (bodovi > rekord) {
+      rekord = bodovi;
+      spremiRekord(rekord);
+    }
+
+    if (p.jePhishing) {
+      faza = "zamka";
+      document.getElementById("korakOdluka").classList.add("skriveno");
+      prikaziKorakZamke(p, zarada);
+      osvjeziHUD();
+      return;
+    }
+
+    prikaziPovratnu("tocno", `✅ Točno! Ovo je prava poruka (+${zarada} bod.)`, p.objasnjenje);
+  } else {
+    niz = 0;
+    rezultati[trenutniIdx] = false;
+    const naslov = p.jePhishing
+      ? "🚨 Oprez! Nasjeo/la si na Phishing prijevaru!"
+      : "😅 Lažna uzbuna — ova je poruka zapravo sigurna!";
+    prikaziPovratnu("krivo", naslov, p.objasnjenje);
+  }
+}
+
+function prikaziKorakZamke(p, baznaZarada) {
+  const sekcija = document.getElementById("korakZamka");
+  const opcijeEl = document.getElementById("zamkaOpcije");
+  const sveOpcije = promijesaj([p.zamkaTocno, ...p.zamkaMamci]);
+
+  opcijeEl.innerHTML = "";
+  sveOpcije.forEach(tekst => {
+    const btn = document.createElement("button");
+    btn.className = "zamka-btn";
+    btn.textContent = tekst;
+    btn.onclick = () => provjeriZamku(tekst === p.zamkaTocno, p, baznaZarada);
+    opcijeEl.appendChild(btn);
+  });
+
+  sekcija.classList.remove("skriveno");
+}
+
+function provjeriZamku(pogodakDokaza, p, baznaZarada) {
+  if (faza !== "zamka") return;
+  document.getElementById("korakZamka").classList.add("skriveno");
+
+  if (pogodakDokaza) {
+    bodovi += 50;
+    if (bodovi > rekord) {
+      rekord = bodovi;
+      spremiRekord(rekord);
+    }
+    prikaziPovratnu(
+      "tocno",
+      `🎯 Savršeno! +${baznaZarada} bod. i +50 bonus za točan dokaz!`,
+      p.objasnjenje
+    );
+  } else {
+    prikaziPovratnu(
+      "djelomicno",
+      `✅ Prevara prepoznata (+${baznaZarada} bod.), ali glavni trag bio je drugi:`,
+      `Glavni dokaz: ${p.zamkaTocno}. ${p.objasnjenje}`
+    );
+  }
+}
+
+function prikaziPovratnu(tip, naslov, opis) {
+  faza = "povratna";
+  document.getElementById("korakOdluka").classList.add("skriveno");
+  const kutija = document.getElementById("povratnaKutija");
+  kutija.className = `povratna-kutija ${tip}`;
+  document.getElementById("povratnaNaslov").textContent = naslov;
+  document.getElementById("povratnaOpis").textContent = opis;
+  document.getElementById("daljeBtn").textContent =
+    trenutniIdx < BROJ_SLUCAJEVA - 1 ? "Sljedeća poruka →" : "🏁 Prikaži rezultat";
+  kutija.classList.remove("skriveno");
+  osvjeziHUD();
+}
+
+function sljedeciSlucaj() {
+  if (trenutniIdx < BROJ_SLUCAJEVA - 1) {
+    trenutniIdx++;
+    prikaziSlucaj();
+  } else {
+    zavrsiIgru();
+  }
+}
+
+function dohvatiTitulu(tocnih) {
+  if (tocnih === 6) return "🛡️ Kibernetički štit (6/6)";
+  if (tocnih >= 4) return "🕵️‍♂️ Oštrooki analitičar";
+  return "⚠️ Trening potreban prije klika!";
+}
+
+function zavrsiIgru() {
+  const tocnih = rezultati.filter(Boolean).length;
+  document.getElementById("aktivnaIgra").classList.add("skriveno");
+  document.getElementById("krajKartica").classList.remove("skriveno");
+
+  document.getElementById("krajNaslov").textContent = `Osvojeno: ${bodovi} bodova`;
+  document.getElementById("krajTitula").textContent = dohvatiTitulu(tocnih);
+  document.getElementById("krajOpis").textContent =
+    `Točno si procijenio/la ${tocnih} od ${BROJ_SLUCAJEVA} poruka. ${bodovi > 0 && bodovi === rekord ? "🏆 Novi rekord na ovom uređaju!" : "Pokušaj novu rundu s drugim porukama!"}`;
+}
+
+pokreniIgru();
+</script>
+</body>
+</html>
